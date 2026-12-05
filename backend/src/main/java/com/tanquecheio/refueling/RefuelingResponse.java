@@ -24,9 +24,17 @@ public record RefuelingResponse(
         boolean fullTank,
         BigDecimal pricePerLiter) {
 
+    /**
+     * Preço por litro com 4 casas, HALF_UP. Fica num lugar só: a resposta do abastecimento e
+     * o gráfico de preço (pacote stats) precisam mostrar exatamente o mesmo número.
+     * liters nunca é zero (validado e CHECK no banco), então a divisão é segura.
+     */
+    public static BigDecimal pricePerLiter(BigDecimal totalPrice, BigDecimal liters) {
+        return totalPrice.divide(liters, 4, RoundingMode.HALF_UP);
+    }
+
     static RefuelingResponse from(Refueling r) {
-        // liters nunca é zero (validado e CHECK no banco), então a divisão é segura.
-        BigDecimal pricePerLiter = r.getTotalPrice().divide(r.getLiters(), 4, RoundingMode.HALF_UP);
+        BigDecimal pricePerLiter = pricePerLiter(r.getTotalPrice(), r.getLiters());
         return new RefuelingResponse(r.getId(), r.getDate(), r.getOdometerKm(), r.getLiters(),
                 r.getTotalPrice(), r.getFuelType(), r.getStation(), r.isFullTank(), pricePerLiter);
     }

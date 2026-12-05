@@ -6,6 +6,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Traduz exceções em respostas HTTP, num lugar só (por isso mora em "common", não em auth). @RestControllerAdvice vale para todos os
@@ -38,5 +39,13 @@ class ApiExceptionHandler {
     ResponseEntity<Map<String, String>> handleUnreadable(HttpMessageNotReadableException e) {
         return ResponseEntity.badRequest().body(Map.of("error",
                 "Corpo da requisição inválido: confira o formato do JSON, as datas (AAAA-MM-DD) e os valores permitidos"));
+    }
+
+    // Parâmetro de URL com tipo errado (ex.: ?months=abc, onde se espera um número). Também
+    // seria 400 por padrão; aqui damos o mesmo formato {"error": "..."} e uma mensagem em português.
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<Map<String, String>> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        return ResponseEntity.badRequest().body(Map.of("error",
+                "Valor inválido para o parâmetro '" + e.getName() + "'"));
     }
 }
