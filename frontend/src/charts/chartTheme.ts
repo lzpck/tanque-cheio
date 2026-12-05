@@ -19,11 +19,13 @@ export const CHART_COLORS = {
   white: "var(--plate-white)",
 } as const;
 
-/** Texto dos eixos: Barlow, tinta suave, tamanho legível. */
+/** Texto dos eixos: números em letra de placa (Barlow Condensed 700), tinta suave. */
 export const AXIS_TICK = {
   fill: CHART_COLORS.soft,
-  fontSize: 12,
-  fontFamily: "var(--font-body)",
+  fontSize: 14,
+  fontFamily: "var(--font-display)",
+  fontWeight: 700,
+  letterSpacing: "0.04em",
 } as const;
 
 export const AXIS_LINE = { stroke: CHART_COLORS.soft } as const;

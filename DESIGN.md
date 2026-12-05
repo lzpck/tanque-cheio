@@ -218,10 +218,11 @@ Paleta de placa: um azul institucional, o branco da chapa, tinta quase preta e u
 - **Tom de Faixa** (`plate-blue-tint`): texto secundário sobre a faixa azul (legenda "km/l" e a data do último ciclo na faixa da leitura). Não é cor de texto sobre branco nem de preenchimento.
 
 ### Secondary
-- **Âmbar de Alerta** (`amber`), **Tinta de Âmbar** (`amber-ink`) e **Tom de Âmbar** (`amber-tint`): reservados ao estado "consumo fora da faixa", e hoje têm três consumidores, todos no bloco de consumo do painel.
+- **Âmbar de Alerta** (`amber`), **Tinta de Âmbar** (`amber-ink`) e **Tom de Âmbar** (`amber-tint`): reservados ao estado "consumo fora da faixa", e hoje têm quatro consumidores: três no bloco de consumo do painel e um na tabela de abastecimentos.
   - O ponto do gráfico de consumo fora da faixa usa o âmbar puro como preenchimento (raio 8, contorno `ink` de 2,5px). É um ponto, não uma série.
   - A leitura em estado de alerta (`.reading--warn`) usa `amber-tint` como fundo e `amber-ink` na nota.
-  - O chip `.flag` ("consumo fora da faixa", na lista de valores) usa `amber-tint`, `amber-ink` e borda inteira de 2px em `amber-ink`.
+  - O chip `.flag` ("fora da faixa", na lista de valores) usa `amber-tint`, `amber-ink` e borda inteira de 2px em `amber-ink`.
+  - A etiqueta `.tag--warn` ("fora da faixa", na célula da data da tabela) usa `amber-tint` de fundo e borda de 2px em `amber-ink`, mas o TEXTO fica em `ink` (13px, peso 700): como é pequeno, o par `amber-ink`/`amber-tint` não sustentaria a leitura. A etiqueta comum `.tag` ("parcial") é neutra: borda `ink-soft`, fundo branco.
 - Contraste medido: `amber-ink` sobre `amber-tint` dá 4,43:1, abaixo de 4,5:1, então esse par só vale como texto grande (de 1,25rem em peso 700 para cima), onde o mínimo é 3:1; a nota da leitura e o chip foram dimensionados assim. `amber-ink` sobre branco dá 4,86:1 e serve como texto comum. O âmbar puro sobre branco tem 2,2:1 e nunca é texto.
 
 ### Neutral
@@ -308,10 +309,10 @@ Assinatura das telas internas: o consumo do último ciclo escrito como placa. Fa
 - **Variante de alerta (`.reading--warn`):** quando o último ciclo está fora da faixa, o corpo troca para `amber-tint` e aparece uma nota em `amber-ink`, 1.25rem, peso 700, 1.25 de altura de linha, que explica o aviso e pede para conferir a digitação. O tamanho é o que torna o par legível (4,43:1, só texto grande). A faixa azul e o valor não mudam.
 
 ### Chip de alerta (`.flag`)
-Na lista de valores em texto do gráfico de consumo, ao lado do ponto fora da faixa: "consumo fora da faixa" em Barlow Condensed 700, 1.25rem, caixa alta, `amber-ink` sobre `amber-tint`, borda inteira de 2px em `amber-ink`, cantos de 6px. É o único chip do sistema e só existe para esse estado.
+Na lista de valores em texto do gráfico de consumo, ao lado do ponto fora da faixa: "fora da faixa" em Barlow Condensed 700, 1.25rem, caixa alta, `amber-ink` sobre `amber-tint`, borda inteira de 2px em `amber-ink`, cantos de 6px. É o único chip grande do sistema e só existe para esse estado; a tabela usa a etiqueta pequena `.tag--warn` (texto em `ink`).
 
 ### Gráficos
-Moldura comum (`ChartFrame`): painel com título (`h2`), frase-resumo em texto (até 65ch, `ink-soft`), o desenho (`aria-hidden`) e "Valores em texto" num `<details>` (aberto só no consumo, onde mora o aviso; sublinhado em azul de faixa). A lista de valores é uma grade de colunas automáticas de pelo menos 13rem, com linhas de `hairline`. Os tokens dos gráficos ficam em `charts/chartTheme.ts` e apontam para variáveis CSS: série em `plate-blue`, contornos e rótulos em `ink`, eixos em `ink-soft`, grade em `hairline`, fundo de ponto e da caixa de dica em `plate-white`, ponto de alerta em `amber`.
+Moldura comum (`ChartFrame`): painel com título (`h2`), frase-resumo em texto (até 65ch, `ink-soft`), o desenho (`aria-hidden`) e "Valores do gráfico" num `<details>` (no consumo só abre sozinho quando há ciclo fora da faixa, onde moram o aviso por data e o botão de revisar; sublinhado em azul de faixa). A lista de valores é uma grade de colunas automáticas de pelo menos 13rem, com linhas de `hairline`. Os tokens dos gráficos ficam em `charts/chartTheme.ts` e apontam para variáveis CSS: série em `plate-blue`, contornos e rótulos em `ink`, eixos em `ink-soft`, grade em `hairline`, fundo de ponto e da caixa de dica em `plate-white`, ponto de alerta em `amber`.
 - **Linha** (consumo, preço por litro): traço de 3px em azul de faixa, curva suave; pontos de raio 4 (3.5 no preço) com anel branco de 1.5px; só grade horizontal; altura de 260px no consumo e 220px nos demais. O ponto fora da faixa é maior (raio 8), âmbar com contorno `ink` de 2,5px.
 - **Barras** (gasto por mês, gasolina x etanol): preenchimento `plate-blue` com contorno `ink` de 2px; no comparativo, o valor escrito sobre cada barra em letra de placa de 15px. Sem cursor de realce.
 - **Caixa de dica:** fundo branco, borda de 2px em `ink`, cantos de 6px, sem sombra, Barlow 14px.
@@ -355,7 +356,7 @@ Azul de Faixa, peso 600, sublinhado com deslocamento de 3px; hover para Azul de 
 - **Do** definir objetos por borda escura (3px em placas e painéis, 2px em campos e na leitura) e cantos de 6px ou 12px; `hairline` de 1px só para divisórias internas e grades.
 - **Do** compor marca, títulos, botões e números de dados em Barlow Condensed 700 caixa alta; rótulos e texto em Barlow.
 - **Do** manter foco visível (contorno azul de 3px, branco sobre a faixa azul) em todo elemento interativo e rótulo em todo campo.
-- **Do** reservar o âmbar ao estado "fora da faixa": ponto do gráfico, leitura em alerta e chip, com texto em `amber-ink` (sobre `amber-tint`, só em 1.25rem ou mais e peso 700); mostrar erro com `danger-ink` sobre `danger-tint`.
+- **Do** reservar o âmbar ao estado "fora da faixa": ponto do gráfico, leitura em alerta, chip e etiqueta da tabela, com texto em `amber-ink` (sobre `amber-tint`, só em 1.25rem ou mais e peso 700); mostrar erro com `danger-ink` sobre `danger-tint`.
 - **Do** reutilizar `.plate` para identificar o carro e para a leitura do consumo, mantendo a gota só na marca da faixa de entrada.
 - **Do** dar a todo gráfico um resumo e uma lista de valores em texto, e a todo estado vazio uma frase que ensina como começar.
 - **Do** manter um único momento de movimento por tela e respeitar `prefers-reduced-motion`.

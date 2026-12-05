@@ -26,6 +26,14 @@ export function formatDate(isoDate: string): string {
   return `${day}/${month}/${year}`;
 }
 
+/**
+ * Escolhe singular ou plural pela quantidade: plural(1, "ciclo", "ciclos") -> "1 ciclo".
+ * Evita o "ciclo(s)" de programador: a tela diz "1 ciclo" ou "5 ciclos", como uma pessoa falaria.
+ */
+export function plural(count: number, singular: string, pluralForm: string): string {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
 /** "2026-03" -> "03/2026". */
 export function formatMonth(yearMonth: string): string {
   const [year, month] = yearMonth.split("-");

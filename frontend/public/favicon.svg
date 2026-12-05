@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Uma placa miniatura: borda escura, faixa azul no topo, como a placa Mercosul do app. -->
+  <rect x="1.5" y="5.5" width="29" height="21" rx="4" fill="#ffffff" stroke="#14161a" stroke-width="3"/>
+  <path d="M3 7h26v6H3z" fill="#1f3c88"/>
+</svg>

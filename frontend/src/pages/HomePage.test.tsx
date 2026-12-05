@@ -59,7 +59,7 @@ describe("HomePage editing flow", () => {
 
     const user = userEvent.setup();
     expect(await screen.findByText(/Tanque de 40 L/)).toBeInTheDocument();
-    await user.click(screen.getByRole("link", { name: "Editar" }));
+    await user.click(screen.getByRole("link", { name: "Editar carro" }));
     const tank = await screen.findByLabelText("Capacidade do tanque (litros)");
     await user.clear(tank);
     await user.type(tank, "60");

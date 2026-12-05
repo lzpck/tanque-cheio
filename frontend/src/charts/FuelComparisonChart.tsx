@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { FuelComparison } from "../api/types";
-import { formatMoney, fuelLabel } from "../format";
+import { formatMoney, fuelLabel, plural } from "../format";
 import { AXIS_LINE, AXIS_TICK, CHART_COLORS, TOOLTIP_STYLE } from "./chartTheme";
 import ChartFrame from "./ChartFrame";
 
@@ -9,12 +9,14 @@ import ChartFrame from "./ChartFrame";
 export default function FuelComparisonChart({ fuels }: { fuels: FuelComparison[] }) {
   // O gráfico precisa do nome em português no eixo; os números continuam os do servidor.
   const data = fuels.map((f) => ({ ...f, label: fuelLabel(f.fuelType) }));
+  const fewCycles = fuels.some((f) => f.cycles < 3);
   return (
     <ChartFrame
+      unit="R$/km"
       title="Gasolina x etanol"
-      summary={`Custo médio por km de ${fuels.length} combustível(is).`}
+      summary={`Custo médio por km de ${plural(fuels.length, "combustível", "combustíveis")}.${fewCycles ? " Algum combustível tem menos de 3 ciclos: a diferença ainda pode ser coincidência." : ""}`}
       items={fuels.map(
-        (f) => `${fuelLabel(f.fuelType)}: ${formatMoney(f.averageCostPerKm)} por km (${f.cycles} ciclo(s))`,
+        (f) => `${fuelLabel(f.fuelType)}: ${formatMoney(f.averageCostPerKm)} por km (${plural(f.cycles, "ciclo", "ciclos")})`,
       )}
     >
       <ResponsiveContainer width="100%" height={220}>
