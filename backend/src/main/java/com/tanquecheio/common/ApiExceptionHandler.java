@@ -1,4 +1,4 @@
-package com.tanquecheio.auth;
+package com.tanquecheio.common;
 
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * Traduz exceções em respostas HTTP, num lugar só. @RestControllerAdvice vale para todos os
- * controllers. Mantemos o mínimo necessário para os status da autenticação.
+ * Traduz exceções em respostas HTTP, num lugar só (por isso mora em "common", não em auth). @RestControllerAdvice vale para todos os
+ * controllers. NotFoundException (404) passa pelo handler de ApiException, sem código extra.
  */
 @RestControllerAdvice
 class ApiExceptionHandler {

@@ -6,11 +6,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tanquecheio.AbstractIT;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -20,9 +18,6 @@ import org.springframework.test.web.servlet.ResultActions;
  * compartilhado entre os testes da classe).
  */
 class AuthIT extends AbstractIT {
-
-    @Autowired
-    ObjectMapper objectMapper;
 
     private static String uniqueEmail() {
         return "user-" + UUID.randomUUID() + "@example.com";
@@ -38,11 +33,6 @@ class AuthIT extends AbstractIT {
         return mockMvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(new LoginRequest(email, password))));
-    }
-
-    private String loginAndGetToken(String email, String password) throws Exception {
-        String body = login(email, password).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        return objectMapper.readTree(body).get("token").asText();
     }
 
     @Test
@@ -141,9 +131,7 @@ class AuthIT extends AbstractIT {
 
     @Test
     void protectedRouteWithValidTokenReturns200() throws Exception {
-        String email = uniqueEmail();
-        register("Ana", email, "senha-forte-123").andExpect(status().isCreated());
-        String token = loginAndGetToken(email, "senha-forte-123");
+        String token = registerAndLogin();
 
         mockMvc.perform(get("/api/test/protected").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())

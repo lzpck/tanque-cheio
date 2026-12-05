@@ -1,4 +1,4 @@
-package com.tanquecheio.auth;
+package com.tanquecheio.common;
 
 import org.springframework.http.HttpStatus;
 

@@ -1,5 +1,6 @@
 package com.tanquecheio.auth;
 
+import com.tanquecheio.common.ApiException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
