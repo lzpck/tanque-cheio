@@ -66,12 +66,17 @@ trap on_exit EXIT
 # o definitivo depois de validado.
 "${COMPOSE[@]}" exec -T postgres pg_dump -U tanquecheio -d tanquecheio | gzip > "$TMP"
 
-# Validação. Garantimos: (1) o .gz está íntegro (gzip -t) e (2) o texto termina com a linha
-# que o pg_dump só escreve quando conclui com sucesso. Isso pega dump vazio e dump cortado
-# no meio. NÃO garantimos que o conteúdo seja restaurável; isso só um teste de restauração prova.
+# Validação. Garantimos: (1) o .gz está íntegro (gzip -t) e (2) a linha que o pg_dump só escreve
+# quando conclui com sucesso aparece nas ÚLTIMAS 20 LINHAS do texto descompactado (o pg_dump
+# recente ainda escreve algumas linhas depois dela). Isso pega dump vazio e dump cortado no meio.
+# NÃO garantimos que o conteúdo seja restaurável; isso só um teste de restauração prova.
+# Detalhe: o "tail" lê o arquivo inteiro e guardamos o resultado numa variável; testar com
+# "gzip | grep -q" no pipeline poderia dar SIGPIPE (grep -q sai no 1º match) e, com pipefail,
+# descartar um backup válido.
 REASON="dump vazio, truncado ou corrompido (sem a linha final do pg_dump)"
 gzip -t "$TMP"
-if ! gzip -dc "$TMP" | grep -q "PostgreSQL database dump complete"; then
+DUMP_TAIL="$(gzip -dc "$TMP" | tail -n 20)"
+if ! grep -q "PostgreSQL database dump complete" <<<"$DUMP_TAIL"; then
   echo "ERRO: $REASON; backup descartado." >&2
   exit 1
 fi
