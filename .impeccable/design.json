@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T12:00:00Z",
+  "generatedAt": "2026-12-05T18:00:00Z",
   "title": "Design System: Tanque Cheio",
   "seededFrom": { "world": "placa-mercosul", "seed": "seed:a3c79988300b9519" },
   "extensions": {
@@ -8,34 +8,40 @@
       "plate-blue": { "role": "primary", "displayName": "Azul de Faixa", "canonical": "#1f3c88", "tonalRamp": ["#0b1534", "#162b63", "#1f3c88", "#3a57a8", "#6179bb", "#8d9fd0", "#bcc6e4", "#e3e8f4"] },
       "plate-blue-deep": { "role": "primary", "displayName": "Azul de Faixa Profundo", "canonical": "#162b63", "tonalRamp": ["#060c1f", "#0b1534", "#162b63", "#1f3c88", "#3a57a8", "#6179bb", "#a3b1d9", "#dde3f2"] },
       "plate-blue-tint": { "role": "primary", "displayName": "Tom de Faixa (texto secundário sobre o azul)", "canonical": "#c9d3f0", "tonalRamp": ["#1f3c88", "#3a57a8", "#6179bb", "#8d9fd0", "#adb9e0", "#c9d3f0", "#dde3f5", "#eef1fa"] },
-      "amber": { "role": "secondary", "displayName": "Âmbar de Alerta (reservado: fora da faixa)", "canonical": "#e5a100", "tonalRamp": ["#3d2a00", "#6b4a00", "#a87600", "#e5a100", "#f0b933", "#f5cd66", "#fae1a1", "#fdf3d9"] },
-      "amber-ink": { "role": "secondary", "displayName": "Tinta de Âmbar (texto; ainda sem consumidor)", "canonical": "#9a6700", "tonalRamp": ["#2e1f00", "#523800", "#754f00", "#9a6700", "#c28a1a", "#dcae57", "#efd29b", "#f9ecd0"] },
-      "amber-tint": { "role": "secondary", "displayName": "Tom de Âmbar (fundo; ainda sem consumidor)", "canonical": "#fff4d6", "tonalRamp": ["#9a6700", "#c28a1a", "#e0b04e", "#f0cd85", "#f8e0a8", "#fdecc0", "#fff4d6", "#fffaeb"] },
+      "amber": { "role": "secondary", "displayName": "Âmbar de Alerta (ponto do gráfico fora da faixa)", "canonical": "#e5a100", "tonalRamp": ["#3d2a00", "#6b4a00", "#a87600", "#e5a100", "#f0b933", "#f5cd66", "#fae1a1", "#fdf3d9"] },
+      "amber-ink": { "role": "secondary", "displayName": "Tinta de Âmbar (texto e borda do alerta; 4,86:1 sobre branco, 4,43:1 sobre amber-tint só em texto grande)", "canonical": "#9a6700", "tonalRamp": ["#2e1f00", "#523800", "#754f00", "#9a6700", "#c28a1a", "#dcae57", "#efd29b", "#f9ecd0"] },
+      "amber-tint": { "role": "secondary", "displayName": "Tom de Âmbar (fundo da leitura em alerta e do chip)", "canonical": "#fff4d6", "tonalRamp": ["#9a6700", "#c28a1a", "#e0b04e", "#f0cd85", "#f8e0a8", "#fdecc0", "#fff4d6", "#fffaeb"] },
       "ink": { "role": "neutral", "displayName": "Tinta", "canonical": "#14161a", "tonalRamp": ["#14161a", "#262a31", "#3b404a", "#5a6275", "#7a8093", "#a6abb9", "#d0d3dc", "#eef0f4"] },
       "ink-soft": { "role": "neutral", "displayName": "Tinta Suave", "canonical": "#5a6275", "tonalRamp": ["#14161a", "#2a2e38", "#3f4452", "#5a6275", "#79809a", "#9ca2b3", "#c6c9d3", "#e6e8ee"] },
       "ground": { "role": "neutral", "displayName": "Cinza de Fundo", "canonical": "#eef0f4", "tonalRamp": ["#4a5163", "#6b7285", "#9097a8", "#b9bdc9", "#d3d6de", "#e2e5eb", "#eef0f4", "#f7f8fa"] },
-      "hairline": { "role": "neutral", "displayName": "Linha Fina (ainda sem consumidor)", "canonical": "#d6dae3", "tonalRamp": ["#5a6275", "#79809a", "#9ca2b3", "#b9bdc9", "#d6dae3", "#e2e5eb", "#eef0f4", "#f7f8fa"] },
+      "hairline": { "role": "neutral", "displayName": "Linha Fina (divisórias de 1px e grade dos gráficos)", "canonical": "#d6dae3", "tonalRamp": ["#5a6275", "#79809a", "#9ca2b3", "#b9bdc9", "#d6dae3", "#e2e5eb", "#eef0f4", "#f7f8fa"] },
       "plate-white": { "role": "neutral", "displayName": "Branco de Placa", "canonical": "#ffffff", "tonalRamp": ["#d9dce3", "#e3e5eb", "#eceef2", "#f3f4f7", "#f8f9fb", "#fbfcfd", "#fefefe", "#ffffff"] },
       "danger-ink": { "role": "semantic", "displayName": "Vermelho de Erro", "canonical": "#8c1d18", "tonalRamp": ["#2e0907", "#520f0c", "#6d1612", "#8c1d18", "#b2352f", "#cf6460", "#e6a09d", "#f6d3d1"] },
       "danger-tint": { "role": "semantic", "displayName": "Tom de Erro", "canonical": "#fdecea", "tonalRamp": ["#8c1d18", "#b2352f", "#d9726d", "#eeaaa6", "#f6cbc8", "#fadbd8", "#fdecea", "#fef6f5"] }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Título da placa (h1), Barlow Condensed 700 caixa alta, espaçamento 0.12em." },
-      "wordmark": { "displayName": "Wordmark", "purpose": "Nome do produto na faixa azul, Barlow Condensed 700, espaçamento 0.2em." },
-      "button-label": { "displayName": "Button label", "purpose": "Texto do botão primário." },
-      "body": { "displayName": "Body", "purpose": "Texto corrido; algarismos tabulares globais." },
+      "display": { "displayName": "Display", "purpose": "Título da placa de entrada (h1), Barlow Condensed 700 caixa alta, espaçamento 0.12em." },
+      "reading": { "displayName": "Reading", "purpose": "Consumo do último ciclo na leitura, 4rem (3.5rem no celular), letra de placa; unidade km/l em 1.5rem na cor plate-blue." },
+      "page-title": { "displayName": "Page title", "purpose": "Título das telas de configurações e de cadastro do carro, 2.25rem." },
+      "panel-title": { "displayName": "Panel title", "purpose": "Título de cada painel e de cada gráfico (h2), 1.5rem." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "Nome do produto na faixa da placa e na faixa superior, e rótulo da faixa da leitura; espaçamento 0.2em." },
+      "button-label": { "displayName": "Button label", "purpose": "Texto do botão primário; 1.0625rem nos botões compactos." },
+      "data-figure": { "displayName": "Data figure", "purpose": "Números de dados da tabela (1.125rem) e das médias (1.25rem), em letra de placa com algarismos tabulares." },
+      "body": { "displayName": "Body", "purpose": "Texto corrido e estados vazios (até 65ch); algarismos tabulares globais." },
       "input": { "displayName": "Input", "purpose": "Texto digitado nos campos." },
-      "label": { "displayName": "Label", "purpose": "Rótulo de campo em caixa alta espaçada." },
+      "label": { "displayName": "Label", "purpose": "Rótulo de campo, do seletor de período e da tabela, em caixa alta espaçada." },
       "hint": { "displayName": "Hint", "purpose": "Dica abaixo do campo, em Tinta Suave." },
-      "legend": { "displayName": "Legend", "purpose": "Sigla km/l no canto da faixa, em plate-blue-tint; decorativa." }
+      "legend": { "displayName": "Legend", "purpose": "Sigla km/l no canto da faixa e data do último ciclo na leitura, em plate-blue-tint; decorativa." }
     },
     "shadows": [
-      { "name": "shadow-plate", "value": "0 10px 24px -12px rgb(20 22 26 / 0.35)", "purpose": "Única sombra: destaca a placa do fundo cinza sem halo." }
+      { "name": "shadow-plate", "value": "0 10px 24px -12px rgb(20 22 26 / 0.35)", "purpose": "Única sombra: destaca a placa de entrada e a placa do carro do fundo cinza sem halo. A leitura e o painel não têm sombra." }
     ],
     "motion": [
-      { "name": "ease-settle", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Curva de saída suave para o assentamento da placa (420ms, translateY 8px, só com prefers-reduced-motion: no-preference) e o hover do botão (160ms)." }
+      { "name": "ease-settle", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Curva de saída suave para o assentamento da placa de entrada e da placa do carro (420ms, translateY 8px, só com prefers-reduced-motion: no-preference) e o hover do botão (160ms)." }
     ],
     "breakpoints": [
+      { "name": "wide", "value": "64rem" },
+      { "name": "table-cards", "value": "48rem" },
       { "name": "compact", "value": "30rem" }
     ]
   },
@@ -49,12 +55,60 @@
       "css": ".ds-plate { width: min(100%, 28rem); background: var(--plate-white, #fff); border: 3px solid var(--ink, #14161a); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 24px -12px rgb(20 22 26 / 0.35); } .ds-plate-band { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--plate-blue, #1f3c88); color: #fff; padding: 8px 20px; } .ds-plate-brand { display: flex; align-items: center; gap: 10px; } .ds-plate-mark { width: 1.5rem; height: 1.5rem; flex: none; } .ds-plate-wordmark { font: 700 1.375rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; } .ds-plate-legend { font: 600 0.75rem/1 'Barlow', system-ui, sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: var(--plate-blue-tint, #c9d3f0); } .ds-plate-body { padding: 28px 32px 26px; } .ds-plate-title { margin: 0; font: 700 2.75rem/0.95 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink, #14161a); }"
     },
     {
+      "name": "Faixa superior",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "Faixa azul das telas internas: marca só em texto à esquerda, Configurações (link) e Sair (botão) com a mesma cara à direita; foco branco.",
+      "html": "<header class=\"ds-topbar\"><nav class=\"ds-topbar-nav\"><a class=\"ds-topbar-brand\" href=\"#\">Tanque Cheio</a><span class=\"ds-topbar-links\"><a class=\"ds-topbar-link\" href=\"#\">Configurações</a><button type=\"button\" class=\"ds-topbar-link\">Sair</button></span></nav></header>",
+      "css": ".ds-topbar { background: var(--plate-blue, #1f3c88); color: #fff; } .ds-topbar-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 20px; } .ds-topbar-brand { color: #fff; text-decoration: none; font: 700 1.375rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; } .ds-topbar-links { display: flex; align-items: center; gap: 20px; } .ds-topbar-link { padding: 6px 2px; border: 0; background: none; color: #fff; font: 600 1rem/1.2 'Barlow', system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; cursor: pointer; } .ds-topbar-link:hover { text-decoration-thickness: 2px; } .ds-topbar a:focus-visible, .ds-topbar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Placa do carro",
+      "kind": "card",
+      "refersTo": "vehicle-plate",
+      "description": "Identifica o veículo: ano e tanque na faixa, nome do carro e placa em caracteres de placa no corpo. Sem a gota.",
+      "html": "<section class=\"ds-vplate\"><div class=\"ds-vplate-band\"><span class=\"ds-vplate-meta\">2019 · Tanque de 50 L</span><span class=\"ds-vplate-legend\">km/l</span></div><div class=\"ds-vplate-body\"><h1 class=\"ds-vplate-name\">Corolla</h1><p class=\"ds-vplate-id\">BRA2E19</p></div></section>",
+      "css": ".ds-vplate { width: min(100%, 38rem); background: var(--plate-white, #fff); border: 3px solid var(--ink, #14161a); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 24px -12px rgb(20 22 26 / 0.35); } .ds-vplate-band { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--plate-blue, #1f3c88); color: #fff; padding: 8px 20px; } .ds-vplate-meta { font: 600 0.9375rem/1 'Barlow', system-ui, sans-serif; letter-spacing: 0.04em; } .ds-vplate-legend { font: 600 0.75rem/1 'Barlow', system-ui, sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: var(--plate-blue-tint, #c9d3f0); } .ds-vplate-body { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 24px; padding: 14px 20px 12px; } .ds-vplate-name, .ds-vplate-id { margin: 0; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1; color: var(--ink, #14161a); } .ds-vplate-name { font-size: 2rem; } .ds-vplate-id { font-size: 2.25rem; }"
+    },
+    {
+      "name": "Leitura do consumo",
+      "kind": "card",
+      "refersTo": "reading",
+      "description": "Assinatura das telas internas: o consumo do último ciclo escrito como placa (borda de 2px, sem sombra), com as médias em lista de definição.",
+      "html": "<div class=\"ds-reading\"><div class=\"ds-reading-band\"><span class=\"ds-reading-label\">Último ciclo</span><span class=\"ds-reading-legend\">12/11/2026</span></div><div class=\"ds-reading-body\"><p class=\"ds-reading-value\">12,4<span class=\"ds-reading-unit\">km/l</span></p></div></div><dl class=\"ds-facts\"><div><dt>Consumo médio</dt><dd>11,8 km/l</dd></div><div><dt>Custo médio por km</dt><dd>R$ 0,52</dd></div></dl>",
+      "css": ".ds-reading { background: var(--plate-white, #fff); border: 2px solid var(--ink, #14161a); border-radius: 12px; overflow: hidden; max-width: 20rem; } .ds-reading-band { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--plate-blue, #1f3c88); color: #fff; padding: 8px 20px; } .ds-reading-label { font: 700 1.375rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; } .ds-reading-legend { font: 600 0.75rem/1 'Barlow', system-ui, sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: var(--plate-blue-tint, #c9d3f0); } .ds-reading-body { padding: 14px 20px 16px; } .ds-reading-value { margin: 0; display: flex; align-items: baseline; gap: 10px; font: 700 4rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.12em; color: var(--ink, #14161a); } .ds-reading-unit { font-size: 1.5rem; color: var(--plate-blue, #1f3c88); } .ds-facts { margin: 16px 0 0; max-width: 20rem; } .ds-facts div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--hairline, #d6dae3); } .ds-facts dt { color: var(--ink-soft, #5a6275); } .ds-facts dd { margin: 0; font: 700 1.25rem/1.2 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.04em; }"
+    },
+    {
+      "name": "Leitura em alerta",
+      "kind": "card",
+      "refersTo": "reading-warn",
+      "description": "Variante da leitura quando o último ciclo está fora da faixa: corpo em amber-tint e nota em amber-ink 1.25rem/700 (4,43:1, só texto grande).",
+      "html": "<div class=\"ds-reading ds-reading-warn\"><div class=\"ds-reading-band\"><span class=\"ds-reading-label\">Último ciclo</span><span class=\"ds-reading-legend\">12/11/2026</span></div><div class=\"ds-reading-body\"><p class=\"ds-reading-value\">31,2<span class=\"ds-reading-unit\">km/l</span></p><p class=\"ds-reading-note\">Este ciclo ficou com consumo fora da faixa que você configurou. Confira se os dados foram digitados certo.</p></div></div>",
+      "css": ".ds-reading { background: var(--plate-white, #fff); border: 2px solid var(--ink, #14161a); border-radius: 12px; overflow: hidden; max-width: 20rem; } .ds-reading-band { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--plate-blue, #1f3c88); color: #fff; padding: 8px 20px; } .ds-reading-label { font: 700 1.375rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; } .ds-reading-legend { font: 600 0.75rem/1 'Barlow', system-ui, sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: var(--plate-blue-tint, #c9d3f0); } .ds-reading-body { padding: 14px 20px 16px; } .ds-reading-value { margin: 0; display: flex; align-items: baseline; gap: 10px; font: 700 4rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.12em; color: var(--ink, #14161a); } .ds-reading-unit { font-size: 1.5rem; color: var(--plate-blue, #1f3c88); } .ds-reading-note { margin: 10px 0 0; color: var(--ink-soft, #5a6275); font: 400 0.9375rem/1.5 'Barlow', system-ui, sans-serif; } .ds-reading-warn .ds-reading-body { background: var(--amber-tint, #fff4d6); } .ds-reading-warn .ds-reading-note { color: var(--amber-ink, #9a6700); font-weight: 700; font-size: 1.25rem; line-height: 1.25; }"
+    },
+    {
+      "name": "Chip de alerta",
+      "kind": "chip",
+      "refersTo": "flag",
+      "description": "Marca o ponto fora da faixa na lista de valores do consumo; borda inteira em amber-ink, texto grande para sustentar o contraste.",
+      "html": "<strong class=\"ds-flag\">consumo fora da faixa</strong>",
+      "css": ".ds-flag { display: inline-block; padding: 0 8px; border: 2px solid var(--amber-ink, #9a6700); border-radius: 6px; background: var(--amber-tint, #fff4d6); color: var(--amber-ink, #9a6700); font: 700 1.25rem/1.4 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }"
+    },
+    {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
       "description": "Ação principal do formulário, largura total; rótulo muda para gerúndio durante o envio.",
       "html": "<button class=\"ds-btn-primary\">Entrar</button>",
       "css": ".ds-btn-primary { width: 100%; height: 3.25rem; border: 0; border-radius: 6px; background: var(--plate-blue, #1f3c88); color: #fff; font: 700 1.375rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: var(--plate-blue-deep, #162b63); } .ds-btn-primary:focus-visible { outline: 3px solid var(--plate-blue, #1f3c88); outline-offset: 2px; } .ds-btn-primary:disabled { background: var(--ink-soft, #5a6275); cursor: progress; }"
+    },
+    {
+      "name": "Link de ação",
+      "kind": "button",
+      "refersTo": "link-button",
+      "description": "Ação terciária (Editar, Excluir na tabela): só texto de link, sem borda nem fundo, para não competir com o botão Salvar.",
+      "html": "<button type=\"button\" class=\"ds-link-button\">Editar</button> <button type=\"button\" class=\"ds-link-button\">Excluir</button>",
+      "css": ".ds-link-button { padding: 6px 4px; border: 0; background: none; color: var(--plate-blue, #1f3c88); font: 600 1rem/1.2 'Barlow', system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .ds-link-button:hover { color: var(--plate-blue-deep, #162b63); } .ds-link-button:focus-visible { outline: 3px solid var(--plate-blue, #1f3c88); outline-offset: 2px; }"
     },
     {
       "name": "Text Field",
@@ -73,47 +127,50 @@
       "css": ".ds-alert { margin: 0; padding: 12px 14px; border: 2px solid var(--danger-ink, #8c1d18); border-radius: 6px; background: var(--danger-tint, #fdecea); color: var(--danger-ink, #8c1d18); font: 600 1rem/1.5 'Barlow', system-ui, sans-serif; }"
     },
     {
-      "name": "Link",
-      "kind": "nav",
-      "refersTo": "colors.plate-blue",
-      "description": "Link de troca entre login e cadastro.",
-      "html": "<p class=\"ds-switch\">Ainda não tem conta? <a class=\"ds-link\" href=\"#\">Criar conta</a></p>",
-      "css": ".ds-switch { margin: 0; color: var(--ink-soft, #5a6275); font: 400 1rem/1.5 'Barlow', system-ui, sans-serif; } .ds-link { color: var(--plate-blue, #1f3c88); font-weight: 600; text-underline-offset: 3px; } .ds-link:hover { color: var(--plate-blue-deep, #162b63); } .ds-link:focus-visible { outline: 3px solid var(--plate-blue, #1f3c88); outline-offset: 2px; }"
+      "name": "Tabela de abastecimentos",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Cabeçalho em rótulo com linha de 2px em ink, linhas separadas por hairline, números em letra de placa alinhados à direita; no celular vira fichas.",
+      "html": "<table class=\"ds-table\"><thead><tr><th>Data</th><th class=\"ds-num\">Km</th><th class=\"ds-num\">Litros</th><th class=\"ds-num\">Ações</th></tr></thead><tbody><tr><td>12/11/2026</td><td class=\"ds-num\">48210</td><td class=\"ds-num\">38,40</td><td class=\"ds-num\"><button type=\"button\" class=\"ds-link-button\">Editar</button> <button type=\"button\" class=\"ds-link-button\">Excluir</button></td></tr></tbody></table>",
+      "css": ".ds-table { width: 100%; border-collapse: collapse; font: 400 0.9375rem 'Barlow', system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-table th { padding: 8px 12px; border-bottom: 2px solid var(--ink, #14161a); text-align: left; font: 600 0.75rem/1.2 'Barlow', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft, #5a6275); white-space: nowrap; } .ds-table td { padding: 10px 12px; border-bottom: 1px solid var(--hairline, #d6dae3); white-space: nowrap; } .ds-table th.ds-num, .ds-table td.ds-num { text-align: right; } .ds-table td.ds-num { font: 700 1.125rem/1.2 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.04em; } .ds-link-button { padding: 6px 4px; border: 0; background: none; color: var(--plate-blue, #1f3c88); font: 600 1rem/1.2 'Barlow', system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }"
     }
   ],
   "narrative": {
     "northStar": "A Placa Mercosul",
-    "overview": "O app é o carro do usuário. A tela de entrada é uma placa de veículo brasileira: faixa azul no topo com a marca (uma gota de combustível em traço único) e o nome do produto em letras espaçadas, a legenda \"km/l\" no canto, painel branco de borda escura, título em letra condensada de caixa alta. O mundo foi sorteado e mantido pelo dono. O painel (ainda não construído) herda este mundo: a placa vira o seletor de veículo e os números (km, litros, km/l) usam Barlow Condensed.\n\nA superfície é de ferramenta, no modo Operate: o dono registra abastecimentos depois de abastecer, sobretudo no computador. Por isso o sistema é chapado e legível. Cores sólidas, sem degradê, bordas escuras e grossas, um único momento de movimento. A profundidade vem da borda e de uma sombra suave, não de camadas de vidro ou brilho.\n\nA placa é uma peça genérica e reutilizável (faixa, marca, legenda, caracteres). A moldura das telas de entrada (centralização, largura, respiros) é uma camada específica por cima dela e não deve ser copiada para outras telas.",
+    "overview": "O app é o carro do usuário. A tela de entrada é uma placa de veículo brasileira: faixa azul no topo com a marca (uma gota de combustível em traço único) e o nome do produto em letras espaçadas, a legenda \"km/l\" no canto, painel branco de borda escura, título em letra condensada de caixa alta. O mundo foi sorteado e mantido pelo dono. As telas internas herdam o mundo na ordem \"Registro primeiro\": a faixa superior azul faz as vezes da faixa da placa, a placa do carro identifica o veículo (nome, placa, ano e tanque), o formulário de abastecimento vem logo abaixo, e só depois aparecem o consumo, a tabela e os demais gráficos. A assinatura das telas internas é o consumo do último ciclo escrito como caracteres de placa (.reading).\n\nA superfície é de ferramenta, no modo Operate: o dono registra abastecimentos depois de abastecer, sobretudo no computador; o celular só precisa ser utilizável. Por isso o sistema é chapado e legível. Cores sólidas, sem degradê, bordas escuras e grossas, um único momento de movimento. A profundidade vem da borda e de uma sombra suave, não de camadas de vidro ou brilho. Em vez de uma fileira de cartões \"número grande, rótulo pequeno\", há um único número em destaque e as médias em lista de definição com divisória.\n\nA placa é uma peça genérica e reutilizável (faixa, marca, legenda, caracteres). A moldura das telas de entrada (centralização, largura, respiros) é uma camada específica por cima dela e não deve ser copiada para outras telas. O painel (.panel) é o contêiner das telas internas: mesma borda de 3px e canto de 12px da placa, sem faixa azul.",
     "keyCharacteristics": [
       "Azul de faixa, branco de placa e tinta quase preta sobre cinza claro, tudo chapado.",
-      "Barlow Condensed 700 em caixa alta e bem espaçada para marca, título e botão; Barlow para rótulos e texto corrido.",
-      "Bordas escuras de 2px a 3px definem os objetos; cantos pequenos (6px) e médios (12px).",
-      "Algarismos tabulares ativados globalmente, para as colunas de km e litros alinharem nas tabelas futuras.",
-      "Foco por teclado sempre visível (contorno azul de 3px).",
-      "Erro de formulário dito em texto, com borda do campo e aria-invalid, nunca só por cor."
+      "Barlow Condensed 700 em caixa alta e bem espaçada para marca, títulos, botões e todo número de dado; Barlow para rótulos e texto corrido.",
+      "Bordas escuras definem os objetos (3px em placa e painel, 2px em campos, alertas e na leitura); cantos de 6px e 12px; linhas de 1px em hairline só para divisórias internas.",
+      "Algarismos tabulares ativados globalmente, para as colunas de km e litros alinharem na tabela.",
+      "Foco por teclado sempre visível (contorno azul de 3px; branco sobre a faixa superior).",
+      "Erro de formulário dito em texto, com borda do campo e aria-invalid, nunca só por cor.",
+      "Todo gráfico tem resumo em texto e lista de valores; o desenho em SVG fica aria-hidden."
     ],
     "rules": [
-      { "name": "The Reserved Amber Rule", "body": "O âmbar significa uma coisa só: consumo fora da faixa configurada pelo usuário. Não decora, não destaca botão, não entra em gráficos como cor de série. Texto em âmbar é sempre amber-ink, nunca o âmbar puro sobre branco.", "section": "colors" },
+      { "name": "The Reserved Amber Rule", "body": "O âmbar significa uma coisa só: consumo fora da faixa configurada pelo usuário. Não decora, não destaca botão, não é cor de série de gráfico; só marca um ponto. O estado nunca depende só da cor: o ponto é maior e tem contorno escuro, e o mesmo aviso aparece em texto. Texto em âmbar é amber-ink, nunca o âmbar puro sobre branco, e sobre amber-tint só em tamanho grande e peso 700.", "section": "colors" },
       { "name": "The Flat Fill Rule", "body": "Toda cor é chapada. Nenhum degradê, nenhum fundo translúcido.", "section": "colors" },
       { "name": "The Plate Numerals Rule", "body": "Números de dados (km, litros, km/l, valores) usam Barlow Condensed 700 com algarismos tabulares, como os caracteres de uma chapa.", "section": "typography" },
-      { "name": "The Tabular Everywhere Rule", "body": "font-variant-numeric: tabular-nums está ativo globalmente no body, de propósito, para as tabelas futuras. Não desligue por componente.", "section": "typography" },
-      { "name": "The Border Carries Depth Rule", "body": "Os objetos se separam por borda escura, não por sombra. Campos, alertas e botões não têm sombra.", "section": "elevation" }
+      { "name": "The Tabular Everywhere Rule", "body": "font-variant-numeric: tabular-nums está ativo globalmente no body, de propósito, para as colunas alinharem pelo dígito. Não desligue por componente.", "section": "typography" },
+      { "name": "The Border Carries Depth Rule", "body": "Os objetos se separam por borda escura, não por sombra. Painéis, campos, alertas, botões, gráficos e a caixa de dica dos gráficos não têm sombra.", "section": "elevation" }
     ],
     "dos": [
       "Do usar só os tokens de cor deste arquivo, sempre chapados (plate-blue, plate-white, ink, ground).",
-      "Do definir objetos por borda escura (3px nos painéis, 2px nos campos) e cantos de 6px ou 12px.",
+      "Do definir objetos por borda escura (3px em placas e painéis, 2px em campos e na leitura) e cantos de 6px ou 12px; hairline de 1px só para divisórias internas e grades.",
       "Do compor marca, títulos, botões e números de dados em Barlow Condensed 700 caixa alta; rótulos e texto em Barlow.",
-      "Do manter foco visível (contorno azul de 3px) em todo elemento interativo e rótulo em todo campo.",
-      "Do reservar o âmbar ao estado \"fora da faixa\" do painel, com texto em amber-ink, e mostrar erro com danger-ink sobre danger-tint.",
-      "Do reutilizar .plate para o seletor de veículo do painel, mantendo a gota só na marca da faixa de entrada.",
+      "Do manter foco visível (contorno azul de 3px, branco sobre a faixa azul) em todo elemento interativo e rótulo em todo campo.",
+      "Do reservar o âmbar ao estado \"fora da faixa\": ponto do gráfico, leitura em alerta e chip, com texto em amber-ink (sobre amber-tint, só em 1.25rem ou mais e peso 700); mostrar erro com danger-ink sobre danger-tint.",
+      "Do reutilizar .plate para identificar o carro e para a leitura do consumo, mantendo a gota só na marca da faixa de entrada.",
+      "Do dar a todo gráfico um resumo e uma lista de valores em texto, e a todo estado vazio uma frase que ensina como começar.",
       "Do manter um único momento de movimento por tela e respeitar prefers-reduced-motion."
     ],
     "donts": [
       "Don't usar degradês, fundos translúcidos ou brilho; a identidade é de cor chapada.",
-      "Don't usar o âmbar como cor decorativa, de botão ou de série de gráfico comum.",
-      "Don't colocar o âmbar puro como texto sobre branco: o contraste não sustenta a leitura.",
-      "Don't repetir o gabarito \"número grande com rótulo pequeno\" em vários cartões do painel.",
-      "Don't reusar a gota como ícone decorativo em botões, cartões ou títulos do painel.",
+      "Don't usar o âmbar como cor decorativa, de botão ou de série de gráfico.",
+      "Don't colocar o âmbar puro como texto sobre branco, nem amber-ink sobre amber-tint abaixo de 1.25rem em peso 700: o contraste não sustenta a leitura.",
+      "Don't repetir o gabarito \"número grande com rótulo pequeno\" em vários cartões do painel; as médias ficam em lista de definição.",
+      "Don't reusar a gota como ícone decorativo em botões, cartões, títulos ou na faixa superior.",
+      "Don't aninhar caixas dentro de painéis (o vazio é texto, não uma caixa); a leitura é a única placa dentro de um painel.",
       "Don't usar barras coloridas de um lado só em alertas; use borda inteira."
     ]
   }
