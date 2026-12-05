@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Vehicle } from "../api/types";
 import { jsonResponse, stubFetchByRoute } from "../test/fakeFetch";
 import DashboardPage from "./DashboardPage";
@@ -59,17 +59,58 @@ describe("DashboardPage", () => {
   });
 
   it("sendsMonthsFilterWhenPeriodChanges", async () => {
-    const fetchMock = stubFetchByRoute(routes());
+    const fetchMock = stubFetchByRoute(
+      routes({
+        [`GET ${stats}/consumption`]: [{ date: "2026-03-10", kmPerLiter: 12, costPerKm: 0.5, outOfRange: false }],
+      }),
+    );
     render(<DashboardPage vehicle={vehicle} />);
-    await screen.findByText(/pelo menos dois abastecimentos/);
+    await screen.findByRole("heading", { name: "Consumo (km/l)" });
 
-    await userEvent.setup().selectOptions(screen.getByLabelText("Período"), "Últimos 12 meses");
+    await userEvent.setup().selectOptions(screen.getByLabelText("Período dos gráficos"), "Últimos 12 meses");
 
-    await screen.findByText(/pelo menos dois abastecimentos/);
-    const urls = fetchMock.mock.calls.map(([url]) => String(url));
-    expect(urls.some((u) => u.endsWith(`${stats}/consumption?months=12`))).toBe(true);
+    await waitFor(() => {
+      const urls = fetchMock.mock.calls.map(([url]) => String(url));
+      expect(urls.some((u) => u.endsWith(`${stats}/consumption?months=12`))).toBe(true);
+    });
     // Sem filtro, a primeira carga não leva o parâmetro.
+    const urls = fetchMock.mock.calls.map(([url]) => String(url));
     expect(urls.some((u) => u.endsWith(`${stats}/consumption`))).toBe(true);
+  });
+
+  it("hidesPeriodSelectorUntilThereIsData", async () => {
+    stubFetchByRoute(routes());
+    render(<DashboardPage vehicle={vehicle} />);
+    await screen.findByText(/pelo menos dois abastecimentos com tanque completo/);
+    // Nada para filtrar: o seletor fica escondido.
+    expect(screen.queryByLabelText("Período dos gráficos")).not.toBeInTheDocument();
+  });
+
+  it("saysNoCycleInWindowWhenHistoryExistsButPeriodIsEmpty", async () => {
+    // Com ?months=12 a API não devolve ciclos, mas o histórico inteiro tem um.
+    const cycle = { date: "2025-01-10", kmPerLiter: 12, costPerKm: 0.5, outOfRange: false };
+    const empty = { averageKmPerLiter: null, lastKmPerLiter: null, averageCostPerKm: null };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL) => {
+        const url = new URL(String(input));
+        const windowed = url.search.includes("months=12");
+        let body: unknown = [];
+        if (url.pathname.endsWith("/stats/summary")) body = windowed ? empty : { ...empty, averageKmPerLiter: 12 };
+        if (url.pathname.endsWith("/stats/consumption")) body = windowed ? [] : [cycle];
+        return Promise.resolve(jsonResponse(body));
+      }),
+    );
+    render(<DashboardPage vehicle={vehicle} />);
+    await screen.findByRole("heading", { name: "Consumo (km/l)" });
+
+    await userEvent.setup().selectOptions(screen.getByLabelText("Período dos gráficos"), "Últimos 12 meses");
+
+    expect(await screen.findByText(/Nenhum ciclo nos últimos 12 meses/)).toBeInTheDocument();
+    // Não é "comece a registrar": o histórico existe.
+    expect(screen.queryByText(/pelo menos dois abastecimentos/)).not.toBeInTheDocument();
+    // E o seletor continua à vista para voltar ao histórico inteiro.
+    expect(screen.getByLabelText("Período dos gráficos")).toBeInTheDocument();
   });
 
   it("keepsListErrorWhenStatsSucceed", async () => {

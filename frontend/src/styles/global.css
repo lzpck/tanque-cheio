@@ -562,6 +562,9 @@ a:hover {
 /* O consumo atual escrito como caracteres de placa: é a peça de assinatura do painel. */
 .reading {
   box-shadow: none; /* a sombra de assentamento é só da placa do carro */
+  /* Borda de 2px: a peça fica dentro de um painel de 3px, e as duas espessuras iguais
+     fariam as caixas disputarem atenção. */
+  border-width: 2px;
 }
 .reading__body {
   padding: 14px 20px 16px;
@@ -590,7 +593,10 @@ a:hover {
 .reading--warn .reading__note {
   color: var(--amber-ink);
   font-weight: 700;
-  font-size: 1rem;
+  /* Texto grande (>= 18,66px em negrito): o par amber-ink/amber-tint dá ~4,4:1 e só passa
+     em AA como texto grande (mínimo 3:1). */
+  font-size: 1.25rem;
+  line-height: 1.25;
 }
 
 /* Médias em lista de definição simples: duas linhas com divisória, não cartões. */
@@ -755,14 +761,27 @@ a:hover {
   background: var(--danger-tint);
 }
 
+/* Editar e Excluir da tabela: ação terciária, só texto de link (sem borda), para não
+   competir com o botão Salvar nem encher a tabela de caixas. */
+.link-button {
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--plate-blue);
+  font: 600 1rem/1.2 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link-button:hover {
+  color: var(--plate-blue-deep);
+}
+
 /* ---------- Estados: vazio, carregando, confirmação ---------- */
 
-/* Vazio: borda tracejada inteira (ainda é um objeto, só que "por preencher"). */
+/* Vazio: texto simples dentro do painel (uma caixa dentro da caixa seria contêiner aninhado). */
 .empty {
   margin: 0;
-  padding: 20px;
-  border: var(--border-control) dashed var(--ink-soft);
-  border-radius: var(--radius-control);
   color: var(--ink);
   max-width: 65ch;
 }
@@ -814,7 +833,91 @@ a:hover {
   }
 }
 
+@media (max-width: 48rem) {
+  /* Tabela vira uma ficha por abastecimento: nada fica fora da tela e nada exige rolar para
+     o lado (vale até 48rem: com 9 colunas a tabela não cabe em 768px). O HTML continua sendo uma <table> (com papéis explícitos, porque mudar o
+     display costuma fazer o navegador esquecer a semântica de tabela); o cabeçalho sai da
+     vista, e cada célula leva o próprio rótulo (data-label). */
+  .data-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .data-table,
+  .data-table tbody {
+    display: block;
+  }
+  .data-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 14px 8px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .data-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    text-align: left;
+  }
+  .data-table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font: 600 0.75rem/1.2 var(--font-body);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .data-table td.num {
+    text-align: left;
+  }
+  /* Ordem das fichas: data e combustível; km, litros e valor; preço, posto e tanque; ações. */
+  .data-table td[data-label="Data"] { order: 1; grid-column: span 2; }
+  .data-table td[data-label="Combustível"] { order: 2; }
+  .data-table td[data-label="Km"] { order: 3; }
+  .data-table td[data-label="Litros"] { order: 4; }
+  .data-table td[data-label="Valor total"] { order: 5; }
+  .data-table td[data-label="Preço por litro"] { order: 6; }
+  .data-table td[data-label="Posto"] { order: 7; }
+  .data-table td[data-label="Tanque completo"] { order: 8; }
+  .data-table td.cell-actions {
+    order: 9;
+    grid-column: 1 / -1;
+  }
+  .data-table td.cell-actions::before {
+    display: none;
+  }
+  .data-table .actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .data-table tr.is-confirming {
+    background: var(--danger-tint);
+  }
+}
+
 @media (max-width: 30rem) {
+  /* Em coluna, o flex: 1 dos botões zeraria a altura (o pai não tem altura definida). */
+  .refuel-form__actions .button {
+    flex: none;
+  }
+  /* O espaço que alinhava a caixa com os rótulos dos vizinhos não faz sentido em coluna única. */
+  .field--check {
+    padding-top: 0;
+  }
+
+  /* Área de toque de pelo menos 44px. */
+  .link-button,
+  .button--compact {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
   .panel {
     padding: 18px 16px 20px;
   }

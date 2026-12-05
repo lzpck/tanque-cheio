@@ -38,37 +38,40 @@ export default function RefuelingTable({ refuelings, onEdit, onDelete }: Refueli
     );
   }
 
+  // Os papéis (role) repetidos nos elementos da tabela são de propósito: no celular o CSS
+  // troca o display da tabela para empilhar as colunas, e sem eles o navegador deixaria de
+  // anunciá-la como tabela.
   return (
     // Em tela estreita a tabela rola para os lados dentro desta caixa; tabIndex deixa o
     // teclado rolar também, e o nome acessível diz o que é a região.
     <div className="table-wrap" role="region" aria-label="Tabela de abastecimentos" tabIndex={0}>
-      <table className="data-table">
+      <table className="data-table" role="table">
         <caption className="sr-only">Abastecimentos registrados</caption>
-        <thead>
-          <tr>
-            <th scope="col">Data</th>
-            <th scope="col" className="num">Km</th>
-            <th scope="col" className="num">Litros</th>
-            <th scope="col" className="num">Valor total</th>
-            <th scope="col" className="num">Preço por litro</th>
-            <th scope="col">Combustível</th>
-            <th scope="col">Posto</th>
-            <th scope="col">Tanque completo</th>
-            <th scope="col" className="num">Ações</th>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Data</th>
+            <th role="columnheader" scope="col" className="num">Km</th>
+            <th role="columnheader" scope="col" className="num">Litros</th>
+            <th role="columnheader" scope="col" className="num">Valor total</th>
+            <th role="columnheader" scope="col" className="num">Preço por litro</th>
+            <th role="columnheader" scope="col">Combustível</th>
+            <th role="columnheader" scope="col">Posto</th>
+            <th role="columnheader" scope="col">Tanque completo</th>
+            <th role="columnheader" scope="col" className="num">Ações</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {refuelings.map((r) => (
-            <tr key={r.id} className={confirmingId === r.id ? "is-confirming" : undefined}>
-              <td>{formatDate(r.date)}</td>
-              <td className="num">{r.odometerKm}</td>
-              <td className="num">{formatNumber(r.liters, 2)}</td>
-              <td className="num">{formatMoney(r.totalPrice)}</td>
-              <td className="num">{formatMoney(r.pricePerLiter)}</td>
-              <td>{fuelLabel(r.fuelType)}</td>
-              <td>{r.station ?? "-"}</td>
-              <td>{r.fullTank ? "Sim" : "Não"}</td>
-              <td>
+            <tr key={r.id} role="row" className={confirmingId === r.id ? "is-confirming" : undefined}>
+              <td role="cell" data-label="Data">{formatDate(r.date)}</td>
+              <td role="cell" className="num" data-label="Km">{r.odometerKm}</td>
+              <td role="cell" className="num" data-label="Litros">{formatNumber(r.liters, 2)}</td>
+              <td role="cell" className="num" data-label="Valor total">{formatMoney(r.totalPrice)}</td>
+              <td role="cell" className="num" data-label="Preço por litro">{formatMoney(r.pricePerLiter)}</td>
+              <td role="cell" data-label="Combustível">{fuelLabel(r.fuelType)}</td>
+              <td role="cell" data-label="Posto">{r.station ?? "-"}</td>
+              <td role="cell" data-label="Tanque completo">{r.fullTank ? "Sim" : "Não"}</td>
+              <td role="cell" className="cell-actions">
                 <div className="actions">
                   {confirmingId === r.id ? (
                     <>
@@ -84,11 +87,11 @@ export default function RefuelingTable({ refuelings, onEdit, onDelete }: Refueli
                   ) : (
                     <>
                       {/* O nome acessível inclui a data para leitores de tela distinguirem as linhas. */}
-                      <button type="button" className="button button--compact button--ghost"
+                      <button type="button" className="link-button"
                         aria-label={`Editar abastecimento de ${formatDate(r.date)}`} onClick={() => onEdit(r)}>
                         Editar
                       </button>
-                      <button type="button" className="button button--compact button--ghost"
+                      <button type="button" className="link-button"
                         aria-label={`Excluir abastecimento de ${formatDate(r.date)}`}
                         onClick={() => setConfirmingId(r.id)}>
                         Excluir

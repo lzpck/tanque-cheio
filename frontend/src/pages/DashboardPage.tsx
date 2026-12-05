@@ -129,6 +129,22 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
     .filter((part) => part !== null && part !== "")
     .join(" · ");
 
+  // O seletor de período mora no cabeçalho do bloco de consumo (começo da zona de análise).
+  // Fica escondido enquanto não há nada para filtrar; se a pessoa já escolheu "12 meses" ele
+  // continua à vista, para ela poder voltar ao histórico inteiro.
+  const showPeriod =
+    stats !== null &&
+    (hasCycles || period !== "all" || stats.pricePerLiter.length > 0 || stats.monthlySpend.length > 0);
+  const periodControl = showPeriod ? (
+    <div className="period">
+      <label htmlFor="period">Período dos gráficos</label>
+      <select id="period" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
+        <option value="all">Todo o histórico</option>
+        <option value="12">Últimos 12 meses</option>
+      </select>
+    </div>
+  ) : null;
+
   return (
     <main className="page">
       {/* A placa do carro identifica o veículo: reutiliza a peça .plate (sem a gota, que é só
@@ -173,6 +189,7 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
           points={stats.consumption}
           averageKmPerLiter={stats.summary.averageKmPerLiter}
           averageCostPerKm={stats.summary.averageCostPerKm}
+          headerExtra={periodControl}
         />
       )}
 
@@ -181,11 +198,19 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
         <section className="panel">
           <div className="panel__head">
             <h2 className="panel__title">Seu consumo</h2>
+            {periodControl}
           </div>
-          <p className="empty">
-            Ainda não há consumo para mostrar. Para calcular o consumo, registre pelo menos dois
-            abastecimentos com tanque completo (marque "Tanque completo" ao encher o tanque até o fim).
-          </p>
+          {period === "12" ? (
+            // Há histórico, mas nenhum ciclo dentro da janela escolhida: não é "comece agora".
+            <p className="empty">
+              Nenhum ciclo nos últimos 12 meses. Escolha "Todo o histórico" para ver os ciclos anteriores.
+            </p>
+          ) : (
+            <p className="empty">
+              Ainda não há consumo para mostrar. Para calcular o consumo, registre pelo menos dois
+              abastecimentos com tanque completo (marque "Tanque completo" ao encher o tanque até o fim).
+            </p>
+          )}
         </section>
       )}
 
@@ -209,18 +234,11 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
         )}
       </section>
 
-      {/* Os demais gráficos, em grade. O período vale para o consumo e para todos os gráficos. */}
+      {/* Os demais gráficos, em grade. O período (seletor no bloco de consumo) vale para todos. */}
       {stats !== null && (
         <section aria-labelledby="more-charts-title">
           <div className="panel__head">
             <h2 id="more-charts-title" className="panel__title">Custos e comparações</h2>
-            <div className="period">
-              <label htmlFor="period">Período</label>
-              <select id="period" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
-                <option value="all">Todo o histórico</option>
-                <option value="12">Últimos 12 meses</option>
-              </select>
-            </div>
           </div>
           {!hasCycles && stats.pricePerLiter.length === 0 && stats.monthlySpend.length === 0 && (
             <p className="loading">Os gráficos de custo, preço e gasto aparecem aqui depois dos primeiros abastecimentos.</p>

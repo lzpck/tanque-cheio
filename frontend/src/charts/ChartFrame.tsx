@@ -10,6 +10,8 @@ interface ChartFrameProps {
   valuesOpen?: boolean;
   /** Conteúdo ao lado do gráfico (só o consumo usa: a leitura atual e as médias). */
   aside?: ReactNode;
+  /** Controle no cabeçalho do bloco (o seletor de período fica no bloco de consumo). */
+  headerExtra?: ReactNode;
   children: ReactNode;
 }
 
@@ -19,33 +21,44 @@ interface ChartFrameProps {
 // leitor de tela lê a lista e não ouve um SVG confuso.
 // A lista fica dentro de um <details>: recolhida por padrão (não repete dezenas de linhas
 // na tela), mas continua no HTML e abre com um clique ou com o teclado.
-export default function ChartFrame({ title, summary, items, valuesOpen = false, aside, children }: ChartFrameProps) {
-  const body = (
+export default function ChartFrame({ title, summary, items, valuesOpen = false, aside, headerExtra, children }: ChartFrameProps) {
+  const values = (
+    <details className="chart__values" open={valuesOpen}>
+      <summary>Valores em texto</summary>
+      <ul className="points">
+        {items.map((item, index) => (
+          <li key={index}>{item}</li>
+        ))}
+      </ul>
+    </details>
+  );
+  const plot = (
     <div className="chart__plot">
       <p className="chart__summary">{summary}</p>
       <div aria-hidden="true">{children}</div>
-      <details className="chart__values" open={valuesOpen}>
-        <summary>Valores em texto</summary>
-        <ul className="points">
-          {items.map((item, index) => (
-            <li key={index}>{item}</li>
-          ))}
-        </ul>
-      </details>
     </div>
   );
   return (
     <section className="panel">
       <div className="panel__head">
         <h2 className="panel__title">{title}</h2>
+        {headerExtra}
       </div>
       {aside ? (
-        <div className="consumption">
-          <div>{aside}</div>
-          {body}
-        </div>
+        <>
+          <div className="consumption">
+            <div>{aside}</div>
+            {plot}
+          </div>
+          {/* Com a coluna lateral, a lista fica em largura total embaixo das duas colunas
+              para a coluna esquerda não ficar com um vazio ao lado de um bloco alto. */}
+          {values}
+        </>
       ) : (
-        body
+        <>
+          {plot}
+          {values}
+        </>
       )}
     </section>
   );

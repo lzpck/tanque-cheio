@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { ConsumptionPoint } from "../api/types";
 import { formatDate, formatMoney, formatNumber } from "../format";
@@ -23,12 +24,14 @@ interface ConsumptionChartProps {
   /** Médias que o servidor já calculou (o front só as mostra ao lado da leitura atual). */
   averageKmPerLiter: number | null;
   averageCostPerKm: number | null;
+  /** Seletor de período, mostrado no cabeçalho do bloco. */
+  headerExtra?: ReactNode;
 }
 
 // Os pontos chegam prontos do endpoint /stats/consumption: o front não recalcula km/l.
 // Este bloco é o destaque do painel: a leitura atual escrita como uma placa e, ao lado,
 // a série recente.
-export default function ConsumptionChart({ points, averageKmPerLiter, averageCostPerKm }: ConsumptionChartProps) {
+export default function ConsumptionChart({ points, averageKmPerLiter, averageCostPerKm, headerExtra }: ConsumptionChartProps) {
   const outOfRange = points.filter((p) => p.outOfRange).length;
   const last = points[points.length - 1];
   let summary = `${points.length} ciclo(s) de consumo; o mais recente fez ${formatNumber(last.kmPerLiter)} km/l.`;
@@ -77,6 +80,7 @@ export default function ConsumptionChart({ points, averageKmPerLiter, averageCos
       summary={summary}
       valuesOpen
       aside={aside}
+      headerExtra={headerExtra}
       items={points.map((p) => (
         <>
           <span>{formatDate(p.date)}</span>
