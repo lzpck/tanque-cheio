@@ -1,0 +1,49 @@
+# Integração contínua (CI): a cada push ou pull request, o GitHub roda os testes numa
+# máquina limpa. Se algo quebrou, você descobre na hora, não na produção.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# O workflow só precisa LER o código; permissões mínimas reduzem o estrago se algo vazar.
+permissions:
+  contents: read
+
+# Se chegar um push novo na mesma branch, cancela a execução antiga (economiza tempo).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven           # guarda as bibliotecas entre execuções
+      # verify = compila + testes unitários + testes de integração. Os de integração usam
+      # Testcontainers (sobem um PostgreSQL real em Docker); o runner ubuntu já tem Docker.
+      - run: ./mvnw -B verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test -- --run
+      - run: npm run build

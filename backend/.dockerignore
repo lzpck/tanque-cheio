@@ -1,0 +1,12 @@
+# Tudo que está aqui NÃO é enviado ao Docker na hora do build.
+# Motivo: build mais rápido, imagem sem lixo e sem o "target" da sua máquina
+# (a imagem gera o próprio target dentro do container).
+target/
+.idea/
+.vscode/
+*.iml
+*.log
+.env
+.env.*
+# Os testes rodam no CI; a imagem é construída com -DskipTests.
+src/test/

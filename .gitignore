@@ -24,3 +24,6 @@ build/
 
 # Arquivos de trabalho do fluxo de agentes
 .superpowers/
+
+# Backups do banco (scripts/backup.sh)
+backups/

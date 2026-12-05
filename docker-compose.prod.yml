@@ -1,0 +1,63 @@
+# Compose de PRODUÇÃO: sobe banco, API e front-end juntos numa única máquina.
+#   docker compose -f docker-compose.prod.yml up -d --build
+# "Compose" = um arquivo que descreve vários containers e como eles se conectam,
+# em vez de rodar vários "docker run" na mão.
+#
+# Segredos NÃO ficam aqui nem no Git: vêm de um arquivo .env (ignorado pelo Git; modelo em
+# .env.example). A sintaxe ${VAR:?mensagem} faz o compose se recusar a subir se a variável
+# estiver faltando, em vez de subir silenciosamente com uma senha fraca.
+#
+# Nomes de container e volume são diferentes do docker-compose.yml de desenvolvimento
+# (tanquecheio-db / tanquecheio-pgdata) para que os dois ambientes nunca se misturem.
+services:
+  postgres:
+    image: postgres:16
+    container_name: tanquecheio-prod-db
+    restart: unless-stopped        # volta sozinho após reiniciar a máquina ou cair
+    environment:
+      POSTGRES_DB: tanquecheio
+      POSTGRES_USER: tanquecheio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+    # SEM "ports": o banco só é alcançável pelos outros containers (rede interna do compose),
+    # nunca pela internet nem pelo host.
+    volumes:
+      # volume nomeado: os dados sobrevivem mesmo se o container for recriado/atualizado
+      - tanquecheio-prod-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # pg_isready pergunta ao Postgres se ele já aceita conexões.
+      test: ["CMD-SHELL", "pg_isready -U tanquecheio -d tanquecheio"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    container_name: tanquecheio-prod-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy   # só inicia a API quando o banco já responde
+    environment:
+      # "postgres" é o nome do serviço acima: dentro da rede do compose ele vira o endereço do banco.
+      DB_URL: jdbc:postgresql://postgres:5432/tanquecheio
+      DB_USER: tanquecheio
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no arquivo .env (openssl rand -base64 48)}
+      # Endereço público do site (ex.: http://meu-ip). Por estar tudo na mesma origem, CORS
+      # quase não entra em ação, mas a API exige um valor explícito.
+      CORS_ORIGIN: ${CORS_ORIGIN:?Defina CORS_ORIGIN no arquivo .env}
+    # SEM "ports": só o Nginx (serviço web) conversa com a API.
+
+  web:
+    build: ./frontend
+    container_name: tanquecheio-prod-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      # Única porta aberta ao mundo. Esquerda = máquina (WEB_PORT, padrão 80); direita = container.
+      - "${WEB_PORT:-80}:80"
+
+volumes:
+  tanquecheio-prod-pgdata:

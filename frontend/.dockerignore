@@ -1,0 +1,8 @@
+# Não enviar ao build: dependências e saída da sua máquina (a imagem faz as próprias com npm ci).
+node_modules/
+dist/
+.env
+.env.*
+*.log
+.vscode/
+.idea/
