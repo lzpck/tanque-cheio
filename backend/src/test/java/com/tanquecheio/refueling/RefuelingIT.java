@@ -111,7 +111,8 @@ class RefuelingIT extends AbstractIT {
         long vehicleId = createVehicle(token);
         create(vehicleId, token, json("\"2026-01-10\"", "1000", "50.001", "300.00"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").isNotEmpty());
+                // A mensagem aponta o caminho da correção: o tanque cadastrado pode estar errado.
+                .andExpect(jsonPath("$.error").value(org.hamcrest.Matchers.containsString("edite o carro")));
     }
 
     @Test

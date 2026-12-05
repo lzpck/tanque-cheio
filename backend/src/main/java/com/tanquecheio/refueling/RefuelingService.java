@@ -104,7 +104,7 @@ public class RefuelingService {
         if (request.liters().compareTo(vehicle.getTankCapacityLiters()) > 0) {
             throw badRequest("Os litros (" + request.liters().stripTrailingZeros().toPlainString()
                     + ") passam da capacidade do tanque (" + vehicle.getTankCapacityLiters().toPlainString()
-                    + " litros). Confira se digitou certo");
+                    + " litros). Confira se digitou certo ou, se o tamanho do tanque estiver errado, edite o carro");
         }
 
         // 2) Km repetido no mesmo carro: dois abastecimentos não podem ter a mesma leitura do odômetro.
