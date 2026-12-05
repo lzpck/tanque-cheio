@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { Vehicle } from "../api/types";
-import { stubFetchByRoute } from "../test/fakeFetch";
+import { jsonResponse, stubFetchByRoute } from "../test/fakeFetch";
 import DashboardPage from "./DashboardPage";
 
 const vehicle: Vehicle = { id: 1, name: "Gol", plate: "ABC1D23", year: 2018, tankCapacityLiters: 50 };
@@ -68,5 +68,20 @@ describe("DashboardPage", () => {
     expect(urls.some((u) => u.endsWith(`${stats}/consumption?months=12`))).toBe(true);
     // Sem filtro, a primeira carga não leva o parâmetro.
     expect(urls.some((u) => u.endsWith(`${stats}/consumption`))).toBe(true);
+  });
+
+  it("keepsListErrorWhenStatsSucceed", async () => {
+    // A lista falha e as estatísticas dão certo: o aviso da lista não pode ser apagado.
+    stubFetchByRoute(
+      routes({
+        "GET /api/vehicles/1/refuelings": () => jsonResponse({ error: "Falha ao listar." }, 500),
+      }),
+    );
+    render(<DashboardPage vehicle={vehicle} />);
+
+    // Espera as estatísticas chegarem (prova que o setStatsError(null) já rodou).
+    await screen.findByText(/pelo menos dois abastecimentos/);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Não foi possível carregar os abastecimentos: Falha ao listar.");
   });
 });

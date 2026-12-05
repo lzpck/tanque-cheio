@@ -38,7 +38,10 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
   const [period, setPeriod] = useState<Period>("all");
   const [stats, setStats] = useState<Stats | null>(null);
   const [refuelings, setRefuelings] = useState<Refueling[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Um estado de erro POR requisição: se os dois efeitos dividissem um só, o sucesso de um
+  // (setError(null)) apagaria a mensagem de falha do outro e a tela ficaria muda.
+  const [statsError, setStatsError] = useState<string | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>({ mode: "closed" });
   // Contador que, ao mudar, manda recarregar os dados (depois de salvar ou excluir).
@@ -63,10 +66,10 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
       .then(([summary, consumption, pricePerLiter, monthlySpend, fuelComparison]) => {
         if (cancelled) return;
         setStats({ summary, consumption, pricePerLiter, monthlySpend, fuelComparison });
-        setError(null);
+        setStatsError(null);
       })
       .catch((e: unknown) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Erro inesperado.");
+        if (!cancelled) setStatsError(e instanceof Error ? e.message : "Erro inesperado.");
       });
     return () => {
       cancelled = true;
@@ -78,10 +81,13 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
     let cancelled = false;
     apiFetch<Refueling[]>(`${base}/refuelings`)
       .then((list) => {
-        if (!cancelled) setRefuelings(list);
+        if (!cancelled) {
+          setRefuelings(list);
+          setListError(null);
+        }
       })
       .catch((e: unknown) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Erro inesperado.");
+        if (!cancelled) setListError(e instanceof Error ? e.message : "Erro inesperado.");
       });
     return () => {
       cancelled = true;
@@ -115,8 +121,8 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
           .join(" · ")}
       </p>
 
-      {error && (
-        <p role="alert" className="alert">{error}</p>
+      {statsError && (
+        <p role="alert" className="alert">Não foi possível carregar as estatísticas: {statsError}</p>
       )}
 
       <div className="field">
@@ -127,7 +133,7 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
         </select>
       </div>
 
-      {stats === null && !error && <p>Carregando…</p>}
+      {stats === null && !statsError && <p>Carregando…</p>}
 
       {stats !== null && (
         <>
@@ -178,6 +184,9 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
         )}
         {deleteError && (
           <p role="alert" className="alert">{deleteError}</p>
+        )}
+        {listError && (
+          <p role="alert" className="alert">Não foi possível carregar os abastecimentos: {listError}</p>
         )}
         {refuelings !== null && (
           <RefuelingTable
