@@ -77,6 +77,20 @@ class AuthIT extends AbstractIT {
     }
 
     @Test
+    void passwordOver72BytesButUnder72CharsReturns400() throws Exception {
+        // 24 x "ção" = 72 caracteres, mas 96 bytes em UTF-8: acima do limite do BCrypt.
+        String password = "ção".repeat(24);
+        register("Ana", uniqueEmail(), password).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void veryLongPasswordOnLoginReturns401() throws Exception {
+        String email = uniqueEmail();
+        register("Ana", email, "senha-forte-123").andExpect(status().isCreated());
+        login(email, "a".repeat(10_000)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void invalidEmailReturns400() throws Exception {
         register("Ana", "isto-nao-e-email", "senha-forte-123").andExpect(status().isBadRequest());
     }

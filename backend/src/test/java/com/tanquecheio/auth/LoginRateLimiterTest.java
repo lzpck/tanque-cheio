@@ -69,6 +69,26 @@ class LoginRateLimiterTest {
         assertThat(limiter.isBlocked("a@b.com")).isFalse();
     }
 
+    @Test
+    void expiredEntriesAreRemovedFromMemory() {
+        MutableClock clock = new MutableClock(START);
+        LoginRateLimiter limiter = new LoginRateLimiter(clock);
+        // Um cliente anônimo manda e-mails diferentes, cada um falhando uma vez.
+        for (int i = 0; i < 50; i++) {
+            limiter.recordFailure("lixo" + i + "@b.com");
+        }
+        assertThat(limiter.size()).isEqualTo(50);
+
+        clock.advance(Duration.ofMinutes(16));
+        // Nunca consultamos esses e-mails de novo; a limpeza oportunista (a cada 100
+        // chamadas de recordFailure) é que precisa apagá-los.
+        for (int i = 0; i < 100; i++) {
+            limiter.recordFailure("novo@b.com");
+        }
+        assertThat(limiter.size()).isEqualTo(1);
+        assertThat(limiter.isBlocked("novo@b.com")).isTrue();
+    }
+
     /** Relógio de teste que podemos adiantar manualmente. */
     static class MutableClock extends Clock {
         private Instant now;

@@ -1,5 +1,6 @@
 package com.tanquecheio.auth;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,8 @@ public class AuthService {
     // Mesma mensagem para "e-mail não existe" e "senha errada": quem ataca não descobre
     // quais e-mails estão cadastrados.
     private static final String BAD_CREDENTIALS = "E-mail ou senha inválidos";
+
+    private static final int MAX_PASSWORD_BYTES = 72;
 
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
@@ -57,7 +60,12 @@ public class AuthService {
         }
         User user = users.findByEmail(email).orElse(null);
         boolean ok;
-        if (user == null) {
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            // Nenhuma senha cadastrada passa de 72 bytes (o cadastro recusa), então esta
+            // só pode estar errada. Tratamos como credencial inválida (401), sem gastar BCrypt
+            // e sem uma resposta diferente que denunciaria a regra.
+            ok = false;
+        } else if (user == null) {
             passwordEncoder.matches(request.password(), dummyHash); // só para gastar tempo
             ok = false;
         } else {
