@@ -1,0 +1,18 @@
+# Sobe só o PostgreSQL para desenvolvimento: `docker compose up -d`
+# (a aplicação Java roda na sua máquina; os containers da app completa vêm numa task futura)
+services:
+  postgres:
+    image: postgres:16
+    container_name: tanquecheio-db
+    environment:
+      POSTGRES_DB: tanquecheio
+      POSTGRES_USER: tanquecheio
+      POSTGRES_PASSWORD: tanquecheio
+    ports:
+      - "5432:5432"
+    volumes:
+      # volume nomeado: os dados sobrevivem mesmo se o container for apagado
+      - tanquecheio-pgdata:/var/lib/postgresql/data
+
+volumes:
+  tanquecheio-pgdata:
