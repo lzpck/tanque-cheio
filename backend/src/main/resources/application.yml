@@ -19,3 +19,13 @@ spring:
     # Sem nenhum arquivo ainda, o Flyway apenas não faz nada.
     enabled: true
     locations: classpath:db/migration
+
+# Configurações próprias do Tanque Cheio.
+app:
+  jwt:
+    # ATENÇÃO: este valor padrão é SÓ PARA DESENVOLVIMENTO. Qualquer pessoa que o conheça
+    # consegue fabricar tokens válidos. Em produção, defina a variável JWT_SECRET com um
+    # texto aleatório longo (mínimo 32 caracteres) e nunca o coloque no Git.
+    secret: ${JWT_SECRET:dev-only-secret-do-not-use-in-production-0123456789}
+  # Endereço do front-end autorizado a chamar a API pelo navegador (regra CORS).
+  cors-origin: ${CORS_ORIGIN:http://localhost:5173}

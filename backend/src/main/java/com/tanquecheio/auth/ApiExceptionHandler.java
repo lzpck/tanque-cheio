@@ -1,0 +1,31 @@
+package com.tanquecheio.auth;
+
+import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/**
+ * Traduz exceções em respostas HTTP, num lugar só. @RestControllerAdvice vale para todos os
+ * controllers. Mantemos o mínimo necessário para os status da autenticação.
+ */
+@RestControllerAdvice
+class ApiExceptionHandler {
+
+    @ExceptionHandler(ApiException.class)
+    ResponseEntity<Map<String, String>> handleApi(ApiException e) {
+        return ResponseEntity.status(e.getStatus()).body(Map.of("error", e.getMessage()));
+    }
+
+    // Lançada quando um @Valid falha (senha curta, e-mail inválido...). Por padrão o Spring
+    // já devolveria 400; deixamos explícito, com um corpo simples em português.
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException e) {
+        String message = e.getBindingResult().getFieldErrors().stream()
+                .map(f -> f.getField() + ": " + f.getDefaultMessage())
+                .findFirst()
+                .orElse("Dados inválidos");
+        return ResponseEntity.badRequest().body(Map.of("error", message));
+    }
+}
