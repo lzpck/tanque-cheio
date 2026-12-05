@@ -74,7 +74,8 @@ class VehicleIT extends AbstractIT {
         mockMvc.perform(put("/api/vehicles/" + id)
                         .header("Authorization", bearer(intruder))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(VALID_JSON))
+                        .content("{\"name\":\"Hacked\",\"plate\":\"ZZZ9Z99\",\"year\":1999,"
+                                + "\"tankCapacityLiters\":10.5}"))
                 .andExpect(status().isNotFound());
         mockMvc.perform(delete("/api/vehicles/" + id).header("Authorization", bearer(intruder)))
                 .andExpect(status().isNotFound());
@@ -84,7 +85,29 @@ class VehicleIT extends AbstractIT {
                 .andExpect(jsonPath("$.length()").value(0));
         mockMvc.perform(get("/api/vehicles/" + id).header("Authorization", bearer(owner)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Gol"));
+                .andExpect(jsonPath("$.name").value("Gol"))
+                .andExpect(jsonPath("$.plate").value("ABC1D23"))
+                .andExpect(jsonPath("$.year").value(2015))
+                .andExpect(jsonPath("$.tankCapacityLiters").value(50.0));
+    }
+
+    @Test
+    void capacityWithTooManyDecimalsOrTooSmallReturns400() throws Exception {
+        String token = registerAndLogin();
+        // 0.001 arredondaria para 0.00 no banco; 50.123 seria arredondado em silêncio.
+        for (String capacity : new String[] {"0.001", "0.004", "50.123"}) {
+            mockMvc.perform(post("/api/vehicles")
+                            .header("Authorization", bearer(token))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"name\":\"Gol\",\"tankCapacityLiters\":" + capacity + "}"))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    void smallestCapacityIsAccepted() throws Exception {
+        String token = registerAndLogin();
+        createVehicle(token, "{\"name\":\"Mini\",\"tankCapacityLiters\":0.01}");
     }
 
     @Test
