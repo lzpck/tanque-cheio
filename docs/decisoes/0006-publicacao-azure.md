@@ -1,6 +1,8 @@
 # 0006. Publicação: uma VM com Docker Compose (proposta)
 
-Status: **proposta, pendente de confirmação do crédito atual do Azure pelo dono**
+Status: **proposta; publicação adiada (5 dez 2026): o dono não conseguiu ativar o crédito do Azure for
+Students (erro de ativação), então nenhuma VM foi criada.** A escolha técnica (uma VM com Docker
+Compose) continua válida em qualquer provedor; só falta um provedor com crédito ou custo aceito pelo dono.
 
 ## Contexto
 

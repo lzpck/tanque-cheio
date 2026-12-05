@@ -107,6 +107,9 @@ docker compose -f docker-compose.prod.yml logs --tail=100
 
 ## Passos na Azure (a executar com o dono) — NÃO EXECUTADA
 
+> Em 5 dez 2026 a publicação foi adiada: o crédito do Azure for Students não pôde ser ativado. Os passos
+> abaixo servem para qualquer VM Linux com Docker (troque só a parte de criar a VM e abrir as portas).
+
 Nada desta seção foi feito. A escolha está em `docs/decisoes/0006-publicacao-azure.md` e **depende
 de o dono confirmar o crédito atual e o custo** antes de criar qualquer recurso.
 
