@@ -1,0 +1,24 @@
+# Java / Maven
+target/
+*.class
+*.log
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Node / front-end
+node_modules/
+dist/
+build/
+
+# Segredos e configuração local
+.env
+.env.*
+.claude/settings.local.json
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Arquivos de trabalho do fluxo de agentes
+.superpowers/
