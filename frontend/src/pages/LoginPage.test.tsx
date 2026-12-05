@@ -58,7 +58,8 @@ describe("LoginPage", () => {
 
     await fillAndSubmit();
 
-    expect(screen.getByRole("button", { name: "Entrar" })).toBeDisabled();
+    // Enquanto envia, o botão fica desabilitado e o rótulo muda para "Entrando…".
+    expect(screen.getByRole("button", { name: "Entrando…" })).toBeDisabled();
     finish(jsonResponse({ token: "abc" }));
     expect(await screen.findByText("Página inicial")).toBeInTheDocument();
   });

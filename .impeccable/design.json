@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T12:00:00Z",
+  "title": "Design System: Tanque Cheio",
+  "seededFrom": { "world": "placa-mercosul", "seed": "seed:a3c79988300b9519" },
+  "extensions": {
+    "colorMeta": {
+      "plate-blue": { "role": "primary", "displayName": "Azul de Faixa", "canonical": "#1f3c88", "tonalRamp": ["#0b1534", "#162b63", "#1f3c88", "#3a57a8", "#6179bb", "#8d9fd0", "#bcc6e4", "#e3e8f4"] },
+      "plate-blue-deep": { "role": "primary", "displayName": "Azul de Faixa Profundo", "canonical": "#162b63", "tonalRamp": ["#060c1f", "#0b1534", "#162b63", "#1f3c88", "#3a57a8", "#6179bb", "#a3b1d9", "#dde3f2"] },
+      "plate-blue-tint": { "role": "primary", "displayName": "Tom de Faixa (texto secundário sobre o azul)", "canonical": "#c9d3f0", "tonalRamp": ["#1f3c88", "#3a57a8", "#6179bb", "#8d9fd0", "#adb9e0", "#c9d3f0", "#dde3f5", "#eef1fa"] },
+      "amber": { "role": "secondary", "displayName": "Âmbar de Alerta (reservado: fora da faixa)", "canonical": "#e5a100", "tonalRamp": ["#3d2a00", "#6b4a00", "#a87600", "#e5a100", "#f0b933", "#f5cd66", "#fae1a1", "#fdf3d9"] },
+      "amber-ink": { "role": "secondary", "displayName": "Tinta de Âmbar (texto; ainda sem consumidor)", "canonical": "#9a6700", "tonalRamp": ["#2e1f00", "#523800", "#754f00", "#9a6700", "#c28a1a", "#dcae57", "#efd29b", "#f9ecd0"] },
+      "amber-tint": { "role": "secondary", "displayName": "Tom de Âmbar (fundo; ainda sem consumidor)", "canonical": "#fff4d6", "tonalRamp": ["#9a6700", "#c28a1a", "#e0b04e", "#f0cd85", "#f8e0a8", "#fdecc0", "#fff4d6", "#fffaeb"] },
+      "ink": { "role": "neutral", "displayName": "Tinta", "canonical": "#14161a", "tonalRamp": ["#14161a", "#262a31", "#3b404a", "#5a6275", "#7a8093", "#a6abb9", "#d0d3dc", "#eef0f4"] },
+      "ink-soft": { "role": "neutral", "displayName": "Tinta Suave", "canonical": "#5a6275", "tonalRamp": ["#14161a", "#2a2e38", "#3f4452", "#5a6275", "#79809a", "#9ca2b3", "#c6c9d3", "#e6e8ee"] },
+      "ground": { "role": "neutral", "displayName": "Cinza de Fundo", "canonical": "#eef0f4", "tonalRamp": ["#4a5163", "#6b7285", "#9097a8", "#b9bdc9", "#d3d6de", "#e2e5eb", "#eef0f4", "#f7f8fa"] },
+      "hairline": { "role": "neutral", "displayName": "Linha Fina (ainda sem consumidor)", "canonical": "#d6dae3", "tonalRamp": ["#5a6275", "#79809a", "#9ca2b3", "#b9bdc9", "#d6dae3", "#e2e5eb", "#eef0f4", "#f7f8fa"] },
+      "plate-white": { "role": "neutral", "displayName": "Branco de Placa", "canonical": "#ffffff", "tonalRamp": ["#d9dce3", "#e3e5eb", "#eceef2", "#f3f4f7", "#f8f9fb", "#fbfcfd", "#fefefe", "#ffffff"] },
+      "danger-ink": { "role": "semantic", "displayName": "Vermelho de Erro", "canonical": "#8c1d18", "tonalRamp": ["#2e0907", "#520f0c", "#6d1612", "#8c1d18", "#b2352f", "#cf6460", "#e6a09d", "#f6d3d1"] },
+      "danger-tint": { "role": "semantic", "displayName": "Tom de Erro", "canonical": "#fdecea", "tonalRamp": ["#8c1d18", "#b2352f", "#d9726d", "#eeaaa6", "#f6cbc8", "#fadbd8", "#fdecea", "#fef6f5"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Título da placa (h1), Barlow Condensed 700 caixa alta, espaçamento 0.12em." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "Nome do produto na faixa azul, Barlow Condensed 700, espaçamento 0.2em." },
+      "button-label": { "displayName": "Button label", "purpose": "Texto do botão primário." },
+      "body": { "displayName": "Body", "purpose": "Texto corrido; algarismos tabulares globais." },
+      "input": { "displayName": "Input", "purpose": "Texto digitado nos campos." },
+      "label": { "displayName": "Label", "purpose": "Rótulo de campo em caixa alta espaçada." },
+      "hint": { "displayName": "Hint", "purpose": "Dica abaixo do campo, em Tinta Suave." },
+      "legend": { "displayName": "Legend", "purpose": "Sigla km/l no canto da faixa, em plate-blue-tint; decorativa." }
+    },
+    "shadows": [
+      { "name": "shadow-plate", "value": "0 10px 24px -12px rgb(20 22 26 / 0.35)", "purpose": "Única sombra: destaca a placa do fundo cinza sem halo." }
+    ],
+    "motion": [
+      { "name": "ease-settle", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Curva de saída suave para o assentamento da placa (420ms, translateY 8px, só com prefers-reduced-motion: no-preference) e o hover do botão (160ms)." }
+    ],
+    "breakpoints": [
+      { "name": "compact", "value": "30rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Placa",
+      "kind": "card",
+      "refersTo": "plate",
+      "description": "Peça de assinatura: faixa azul com marca (gota de combustível em traço único e nome) e legenda km/l, corpo branco de borda escura.",
+      "html": "<section class=\"ds-plate\"><div class=\"ds-plate-band\"><span class=\"ds-plate-brand\"><svg class=\"ds-plate-mark\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M12 3c3.2 4.1 6 7.1 6 11a6 6 0 0 1-12 0c0-3.9 2.8-6.9 6-11z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M9.2 14.2a2.8 2.8 0 0 0 2.4 2.7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg><span class=\"ds-plate-wordmark\">Tanque Cheio</span></span><span class=\"ds-plate-legend\">km/l</span></div><div class=\"ds-plate-body\"><h1 class=\"ds-plate-title\">Entrar</h1></div></section>",
+      "css": ".ds-plate { width: min(100%, 28rem); background: var(--plate-white, #fff); border: 3px solid var(--ink, #14161a); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 24px -12px rgb(20 22 26 / 0.35); } .ds-plate-band { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--plate-blue, #1f3c88); color: #fff; padding: 8px 20px; } .ds-plate-brand { display: flex; align-items: center; gap: 10px; } .ds-plate-mark { width: 1.5rem; height: 1.5rem; flex: none; } .ds-plate-wordmark { font: 700 1.375rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; } .ds-plate-legend { font: 600 0.75rem/1 'Barlow', system-ui, sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: var(--plate-blue-tint, #c9d3f0); } .ds-plate-body { padding: 28px 32px 26px; } .ds-plate-title { margin: 0; font: 700 2.75rem/0.95 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink, #14161a); }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal do formulário, largura total; rótulo muda para gerúndio durante o envio.",
+      "html": "<button class=\"ds-btn-primary\">Entrar</button>",
+      "css": ".ds-btn-primary { width: 100%; height: 3.25rem; border: 0; border-radius: 6px; background: var(--plate-blue, #1f3c88); color: #fff; font: 700 1.375rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: var(--plate-blue-deep, #162b63); } .ds-btn-primary:focus-visible { outline: 3px solid var(--plate-blue, #1f3c88); outline-offset: 2px; } .ds-btn-primary:disabled { background: var(--ink-soft, #5a6275); cursor: progress; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field-input",
+      "description": "Rótulo em caixa alta, campo de borda escura de 3rem e dica opcional.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-pass\">Senha</label><input id=\"ds-pass\" type=\"password\" value=\"12345678\"><small class=\"ds-hint\">Mínimo de 8 caracteres.</small></div>",
+      "css": ".ds-field label { display: block; margin-bottom: 6px; font: 600 0.8125rem/1.2 'Barlow', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft, #5a6275); } .ds-field input { width: 100%; box-sizing: border-box; height: 3rem; padding: 0 14px; border: 2px solid var(--ink, #14161a); border-radius: 6px; background: #fff; color: var(--ink, #14161a); font: 500 1.0625rem 'Barlow', system-ui, sans-serif; caret-color: var(--plate-blue, #1f3c88); } .ds-field input:hover { border-color: var(--plate-blue, #1f3c88); } .ds-field input[aria-invalid='true'] { border-color: var(--danger-ink, #8c1d18); } .ds-field input:focus-visible { outline: 3px solid var(--plate-blue, #1f3c88); outline-offset: 2px; } .ds-hint { display: block; margin-top: 6px; font: 400 0.875rem/1.5 'Barlow', system-ui, sans-serif; color: var(--ink-soft, #5a6275); }"
+    },
+    {
+      "name": "Error Alert",
+      "kind": "custom",
+      "refersTo": "alert-error",
+      "description": "Mensagem de erro de borda inteira com fundo claro.",
+      "html": "<p role=\"alert\" class=\"ds-alert\">E-mail ou senha incorretos.</p>",
+      "css": ".ds-alert { margin: 0; padding: 12px 14px; border: 2px solid var(--danger-ink, #8c1d18); border-radius: 6px; background: var(--danger-tint, #fdecea); color: var(--danger-ink, #8c1d18); font: 600 1rem/1.5 'Barlow', system-ui, sans-serif; }"
+    },
+    {
+      "name": "Link",
+      "kind": "nav",
+      "refersTo": "colors.plate-blue",
+      "description": "Link de troca entre login e cadastro.",
+      "html": "<p class=\"ds-switch\">Ainda não tem conta? <a class=\"ds-link\" href=\"#\">Criar conta</a></p>",
+      "css": ".ds-switch { margin: 0; color: var(--ink-soft, #5a6275); font: 400 1rem/1.5 'Barlow', system-ui, sans-serif; } .ds-link { color: var(--plate-blue, #1f3c88); font-weight: 600; text-underline-offset: 3px; } .ds-link:hover { color: var(--plate-blue-deep, #162b63); } .ds-link:focus-visible { outline: 3px solid var(--plate-blue, #1f3c88); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Placa Mercosul",
+    "overview": "O app é o carro do usuário. A tela de entrada é uma placa de veículo brasileira: faixa azul no topo com a marca (uma gota de combustível em traço único) e o nome do produto em letras espaçadas, a legenda \"km/l\" no canto, painel branco de borda escura, título em letra condensada de caixa alta. O mundo foi sorteado e mantido pelo dono. O painel (ainda não construído) herda este mundo: a placa vira o seletor de veículo e os números (km, litros, km/l) usam Barlow Condensed.\n\nA superfície é de ferramenta, no modo Operate: o dono registra abastecimentos depois de abastecer, sobretudo no computador. Por isso o sistema é chapado e legível. Cores sólidas, sem degradê, bordas escuras e grossas, um único momento de movimento. A profundidade vem da borda e de uma sombra suave, não de camadas de vidro ou brilho.\n\nA placa é uma peça genérica e reutilizável (faixa, marca, legenda, caracteres). A moldura das telas de entrada (centralização, largura, respiros) é uma camada específica por cima dela e não deve ser copiada para outras telas.",
+    "keyCharacteristics": [
+      "Azul de faixa, branco de placa e tinta quase preta sobre cinza claro, tudo chapado.",
+      "Barlow Condensed 700 em caixa alta e bem espaçada para marca, título e botão; Barlow para rótulos e texto corrido.",
+      "Bordas escuras de 2px a 3px definem os objetos; cantos pequenos (6px) e médios (12px).",
+      "Algarismos tabulares ativados globalmente, para as colunas de km e litros alinharem nas tabelas futuras.",
+      "Foco por teclado sempre visível (contorno azul de 3px).",
+      "Erro de formulário dito em texto, com borda do campo e aria-invalid, nunca só por cor."
+    ],
+    "rules": [
+      { "name": "The Reserved Amber Rule", "body": "O âmbar significa uma coisa só: consumo fora da faixa configurada pelo usuário. Não decora, não destaca botão, não entra em gráficos como cor de série. Texto em âmbar é sempre amber-ink, nunca o âmbar puro sobre branco.", "section": "colors" },
+      { "name": "The Flat Fill Rule", "body": "Toda cor é chapada. Nenhum degradê, nenhum fundo translúcido.", "section": "colors" },
+      { "name": "The Plate Numerals Rule", "body": "Números de dados (km, litros, km/l, valores) usam Barlow Condensed 700 com algarismos tabulares, como os caracteres de uma chapa.", "section": "typography" },
+      { "name": "The Tabular Everywhere Rule", "body": "font-variant-numeric: tabular-nums está ativo globalmente no body, de propósito, para as tabelas futuras. Não desligue por componente.", "section": "typography" },
+      { "name": "The Border Carries Depth Rule", "body": "Os objetos se separam por borda escura, não por sombra. Campos, alertas e botões não têm sombra.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar só os tokens de cor deste arquivo, sempre chapados (plate-blue, plate-white, ink, ground).",
+      "Do definir objetos por borda escura (3px nos painéis, 2px nos campos) e cantos de 6px ou 12px.",
+      "Do compor marca, títulos, botões e números de dados em Barlow Condensed 700 caixa alta; rótulos e texto em Barlow.",
+      "Do manter foco visível (contorno azul de 3px) em todo elemento interativo e rótulo em todo campo.",
+      "Do reservar o âmbar ao estado \"fora da faixa\" do painel, com texto em amber-ink, e mostrar erro com danger-ink sobre danger-tint.",
+      "Do reutilizar .plate para o seletor de veículo do painel, mantendo a gota só na marca da faixa de entrada.",
+      "Do manter um único momento de movimento por tela e respeitar prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't usar degradês, fundos translúcidos ou brilho; a identidade é de cor chapada.",
+      "Don't usar o âmbar como cor decorativa, de botão ou de série de gráfico comum.",
+      "Don't colocar o âmbar puro como texto sobre branco: o contraste não sustenta a leitura.",
+      "Don't repetir o gabarito \"número grande com rótulo pequeno\" em vários cartões do painel.",
+      "Don't reusar a gota como ícone decorativo em botões, cartões ou títulos do painel.",
+      "Don't usar barras coloridas de um lado só em alertas; use borda inteira."
+    ]
+  }
+}

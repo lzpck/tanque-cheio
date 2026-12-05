@@ -1,0 +1,293 @@
+/*
+  Visual do Tanque Cheio: "Placa Mercosul".
+  Ideia: o app é o seu carro. A faixa azul, o branco da placa e os números em letra
+  condensada e espaçada vêm da placa de veículo brasileira. As cores ficam aqui, num só
+  lugar, como "variáveis CSS" (custom properties): para mudar o azul do app inteiro,
+  muda-se uma linha, em vez de caçar o valor em cada arquivo.
+*/
+
+/* Fontes hospedadas junto com o app (não dependem de um site de fora). font-display: swap
+   mostra o texto na hora com uma fonte reserva e troca quando a fonte chega. */
+@font-face {
+  font-family: "Barlow";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-400-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-500-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-600-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/barlow-condensed-700-latin.woff2") format("woff2");
+}
+
+:root {
+  /* Cores */
+  --plate-blue: #1f3c88;
+  --plate-blue-deep: #162b63;
+  --plate-blue-tint: #c9d3f0; /* texto secundário sobre a faixa azul (legendas) */
+  --plate-white: #ffffff;
+  --ink: #14161a;
+  --ink-soft: #5a6275; /* texto de apoio: 5,3:1 sobre o cinza do fundo, 6:1 sobre branco */
+  --ground: #eef0f4;
+  --hairline: #d6dae3; /* linhas finas de tabelas e divisórias (painel, Tarefa 9) */
+  --danger-ink: #8c1d18;
+  --danger-tint: #fdecea;
+  /* Âmbar: reservado para "consumo fora da faixa". Sobre branco o âmbar puro falha como
+     texto (2,2:1), por isso o texto usa --amber-ink e o âmbar fica para pontos e fundos. */
+  --amber: #e5a100;
+  --amber-ink: #9a6700;
+  --amber-tint: #fff4d6;
+
+  /* Formas */
+  --radius-plate: 12px;
+  --radius-control: 6px;
+  --border-plate: 3px;
+  --border-control: 2px;
+  --shadow-plate: 0 10px 24px -12px rgb(20 22 26 / 0.35);
+
+  /* Tipografia */
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Barlow", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--font-body);
+  /* Números do mesmo tamanho, para colunas de km e litros alinharem (Tarefa 9). */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Detalhes que o navegador deixaria no padrão: seleção de texto, cursor de digitação. */
+::selection {
+  background: var(--plate-blue);
+  color: var(--plate-white);
+}
+input {
+  caret-color: var(--plate-blue);
+}
+
+a {
+  color: var(--plate-blue);
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+a:hover {
+  color: var(--plate-blue-deep);
+}
+
+/* Foco por teclado sempre visível: quem navega com Tab precisa saber onde está. */
+:focus-visible {
+  outline: 3px solid var(--plate-blue);
+  outline-offset: 2px;
+}
+
+/* ---------- A placa (peça reutilizável) ----------
+   Painel branco de borda escura com a faixa azul no topo, como na placa Mercosul.
+   Ela é a assinatura do app: nas telas de entrada ela é a moldura do formulário e, no
+   painel (Tarefa 9), vai identificar o carro. Por isso fica separada da tela de entrada. */
+
+.plate {
+  background: var(--plate-white);
+  border: var(--border-plate) solid var(--ink);
+  border-radius: var(--radius-plate);
+  overflow: hidden;
+  /* Sombra com deslocamento e desfoque: dá profundidade sem virar "halo". */
+  box-shadow: var(--shadow-plate);
+}
+
+.plate__band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--plate-blue);
+  color: var(--plate-white);
+  padding: 8px 20px;
+}
+
+.plate__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* A gota herda a cor do texto da faixa (currentColor), então muda junto com ela. */
+.plate__mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+/* A marca do app, em letra de placa: condensada, em caixa alta e bem espaçada. */
+.plate__wordmark {
+  font: 700 1.375rem/1 var(--font-display);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* A legenda do canto da faixa (a placa Mercosul traz a sigla do país ali). Aqui diz o que
+   o app mede. Decorativa: leitores de tela a ignoram (aria-hidden no componente). */
+.plate__legend {
+  font: 600 0.75rem/1 var(--font-body);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--plate-blue-tint);
+}
+
+/* Os caracteres da placa: condensados e bem espaçados. */
+.plate__characters {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- Telas de entrada (login e cadastro) ---------- */
+
+.auth {
+  /* dvh = altura que o celular realmente mostra (sem a barra do navegador); vh é o plano B. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.auth__plate {
+  width: min(100%, 28rem);
+}
+
+.auth__body {
+  padding: 28px 32px 26px;
+}
+
+.auth__title {
+  margin: 0 0 22px;
+  font-size: 2.75rem;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.field {
+  margin-bottom: 18px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 0.8125rem/1.2 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.field input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 14px;
+  border: var(--border-control) solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--plate-white);
+  color: var(--ink);
+  font: 500 1.0625rem var(--font-body);
+}
+
+.field input:hover {
+  border-color: var(--plate-blue);
+}
+
+/* Campo com erro: a borda acompanha a cor do alerta, além da mensagem em texto. */
+.field input[aria-invalid="true"] {
+  border-color: var(--danger-ink);
+}
+
+.field__hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+/* Mensagem de erro: borda inteira e fundo claro (nada de barrinha só de um lado). */
+.alert {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: var(--border-control) solid var(--danger-ink);
+  border-radius: var(--radius-control);
+  background: var(--danger-tint);
+  color: var(--danger-ink);
+  font-weight: 600;
+}
+
+.button {
+  width: 100%;
+  height: 3.25rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--plate-blue);
+  color: var(--plate-white);
+  font: 700 1.375rem/1 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.button:hover:not(:disabled) {
+  background: var(--plate-blue-deep);
+}
+.button:disabled {
+  background: var(--ink-soft);
+  cursor: progress;
+}
+
+.auth__switch {
+  margin: 22px 0 0;
+  color: var(--ink-soft);
+}
+
+/* Um único momento de movimento: a placa assenta no lugar ao abrir a tela. O texto já
+   está visível desde o início (só desliza 8px), e quem prefere menos movimento não vê nada. */
+@media (prefers-reduced-motion: no-preference) {
+  .auth__plate {
+    animation: plate-settle 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes plate-settle {
+  from {
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 30rem) {
+  .auth__body {
+    padding: 22px 20px 20px;
+  }
+  .auth__title {
+    font-size: 2.25rem;
+  }
+  .plate__band {
+    padding: 8px 16px;
+  }
+}
