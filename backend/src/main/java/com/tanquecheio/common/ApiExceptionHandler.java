@@ -2,6 +2,7 @@ package com.tanquecheio.common;
 
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -27,5 +28,15 @@ class ApiExceptionHandler {
                 .findFirst()
                 .orElse("Dados inválidos");
         return ResponseEntity.badRequest().body(Map.of("error", message));
+    }
+
+    // JSON quebrado, data impossível ("2026-13-45"), número fora do alcance ou valor de enum
+    // inexistente ("WATER") falham ANTES da validação (@Valid), ao converter o texto em objeto.
+    // O Spring já responderia 400, mas num formato diferente; aqui mantemos o mesmo formato
+    // {"error": "..."} e não vazamos detalhes internos do Jackson ao cliente.
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ResponseEntity<Map<String, String>> handleUnreadable(HttpMessageNotReadableException e) {
+        return ResponseEntity.badRequest().body(Map.of("error",
+                "Corpo da requisição inválido: confira o formato do JSON, as datas (AAAA-MM-DD) e os valores permitidos"));
     }
 }
