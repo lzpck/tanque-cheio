@@ -132,6 +132,7 @@ class VehicleIT extends AbstractIT {
                         .content("{\"name\":\"Gol G6\",\"tankCapacityLiters\":55}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Gol G6"))
+                .andExpect(jsonPath("$.tankCapacityLiters").value(55))
                 .andExpect(jsonPath("$.plate").doesNotExist());
     }
 

@@ -369,8 +369,10 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
-/* O contorno azul padrão sumiria sobre a faixa azul: aqui o foco é branco. */
-.topbar :focus-visible {
+/* O contorno azul padrão sumiria sobre a faixa azul: aqui o foco é branco. Vale também para
+   a faixa azul da placa do carro (onde fica o link "Editar"). */
+.topbar :focus-visible,
+.plate__band :focus-visible {
   outline-color: var(--plate-white);
 }
 
