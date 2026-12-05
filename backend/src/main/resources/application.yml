@@ -1,11 +1,14 @@
 # Configuração da aplicação. Os valores padrão abaixo servem para desenvolvimento local
 # (o PostgreSQL do docker-compose.yml). Em produção, variáveis de ambiente sobrescrevem
 # (ex.: DB_URL), assim a senha nunca fica gravada no código.
+server:
+  # 8081 e não a padrão 8080: o container do qBittorrent já usa a 8080 nesta máquina.
+  port: ${SERVER_PORT:8081}
 spring:
   application:
     name: tanque-cheio
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/tanquecheio}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/tanquecheio}
     username: ${DB_USER:tanquecheio}
     password: ${DB_PASSWORD:tanquecheio}
   jpa:

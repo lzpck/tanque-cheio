@@ -77,7 +77,7 @@ public class SecurityConfig {
 
     /**
      * CORS: por padrão o navegador proíbe uma página em localhost:5173 (front) de chamar
-     * localhost:8080 (API), pois são "origens" diferentes. Aqui a API declara que aceita
+     * localhost:8081 (API), pois são "origens" diferentes. Aqui a API declara que aceita
      * chamadas vindas da origem do nosso front, e só dela.
      */
     @Bean

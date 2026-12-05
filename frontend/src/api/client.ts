@@ -4,7 +4,7 @@ import { clearStoredToken, getStoredToken } from "./tokenStorage";
 
 // O endereço da API vem de uma variável de ambiente do Vite (arquivo .env). Sem ela, usamos
 // o endereço de desenvolvimento, para o app funcionar logo depois de clonar o projeto.
-const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8081";
 
 const NETWORK_ERROR_MESSAGE = "Não foi possível falar com o servidor. Tente novamente.";
 
