@@ -47,14 +47,33 @@ sudo ufw allow 22/tcp && sudo ufw allow 80/tcp && sudo ufw enable
 
 ```bash
 chmod +x scripts/backup.sh
+mkdir -p backups && chmod 700 backups
 crontab -e
-# adicione a linha (ajuste o caminho):
+# adicione as linhas (ajuste o caminho e o e-mail):
+MAILTO=voce@exemplo.com
 0 3 * * * /home/USUARIO/tanque-cheio/scripts/backup.sh >> /home/USUARIO/tanque-cheio/backups/cron.log 2>&1
+30 9 * * * /home/USUARIO/tanque-cheio/scripts/backup.sh --check > /dev/null
 ```
 
 Os arquivos ficam em `backups/tanquecheio-AAAAMMDD-HHMMSS.sql.gz`; só os 7 mais recentes são
 mantidos. Rode o script uma vez na mão para conferir. Copie os backups também para fora da
 máquina de vez em quando.
+
+**Segurança:** o script usa `umask 077`: a pasta `backups/` fica com permissão 700 e os arquivos
+com 600 (só o seu usuário lê). O dump contém e-mails e hashes de senha. Confira com `ls -ld backups; ls -l backups`.
+
+**Como saber se o backup está funcionando** (o cron não avisa sozinho quando algo falha):
+
+- `backups/backup.log` recebe uma linha por execução com data/hora e `OK` ou `ERRO` com o motivo
+  (container parado, dump vazio ou truncado, etc.). Veja com `tail backups/backup.log`.
+- `backups/cron.log` guarda a saída de erro bruta do cron.
+- `ls -lt backups | head` mostra a data do último arquivo.
+- `scripts/backup.sh --check` não faz backup: sai com código diferente de zero (e escreve o motivo
+  em stderr) se o arquivo mais recente tiver mais de 26 horas ou se não houver nenhum. Rode na
+  mão de vez em quando ou pelo cron. Para receber só as falhas, use a segunda linha do cron
+  como `... --check > /dev/null`: o aviso de erro vai para stderr e o cron o envia ao `MAILTO`,
+  desde que a máquina tenha um serviço de e-mail local configurado (não incluído aqui).
+  Sem e-mail, o `--check` na mão é a alternativa simples.
 
 ## 5. Atualizar a versão
 
