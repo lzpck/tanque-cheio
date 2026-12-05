@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><title>Tanque Cheio - B Tanque com T</title>
+<!-- Tanque cheio: so sobra a tampa no alto. O T e vazado no corpo. -->
+<path d="M36 76A40 40 0 0 1 76 36H180A40 40 0 0 1 220 76Z"/>
+<path fill-rule="evenodd" d="M36 96H220V180A40 40 0 0 1 180 220H76A40 40 0 0 1 36 180Z M80 120V146H115V200H141V146H176V120Z"/>
+</svg>

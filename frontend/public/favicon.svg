@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Uma placa miniatura: borda escura, faixa azul no topo, como a placa Mercosul do app. -->
-  <rect x="1.5" y="5.5" width="29" height="21" rx="4" fill="#ffffff" stroke="#14161a" stroke-width="3"/>
-  <path d="M3 7h26v6H3z" fill="#1f3c88"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><title>Tanque Cheio</title><rect width="256" height="256" rx="56" fill="#1f3c88"/><g transform="translate(128 128) scale(0.78) translate(-126 -128)"><path fill="#ffffff" d="M219.19 68.35A104 104 0 1 0 219.19 187.65L186.43 164.71A64 64 0 1 1 186.43 91.29Z"/><path fill="#e5a100" d="M174.96 99.32L155.51 138.64A24 24 0 1 1 131.36 104.15Z"/></g></svg>

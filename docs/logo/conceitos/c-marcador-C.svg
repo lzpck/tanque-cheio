@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><title>Tanque Cheio - C Marcador-C</title>
+<!-- Um C que e marcador de combustivel: ponteiro apontando para o cheio. -->
+<path d="M196.81 79.82A84 84 0 1 0 196.81 176.18" fill="none" stroke="#000" stroke-width="40"/>
+<circle cx="128" cy="128" r="18"/>
+<path d="M121.7 119L168.96 99.3L134.3 137Z"/>
+</svg>

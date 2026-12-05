@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><title>Tanque Cheio - A Placa-gota</title>
+<!-- Placa (28 de raio): faixa cheia no topo + moldura vazada + gota de combustivel no miolo. -->
+<path fill-rule="evenodd" d="M44 44H212A28 28 0 0 1 240 72V184A28 28 0 0 1 212 212H44A28 28 0 0 1 16 184V72A28 28 0 0 1 44 44Z M32 100H224V184A12 12 0 0 1 212 196H44A12 12 0 0 1 32 184Z"/>
+<path d="M128 116L147.76 139.1A26 26 0 1 1 108.24 139.1Z"/>
+</svg>
