@@ -1,6 +1,7 @@
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { FuelComparison } from "../api/types";
 import { formatMoney, fuelLabel } from "../format";
+import { AXIS_LINE, AXIS_TICK, CHART_COLORS, TOOLTIP_STYLE } from "./chartTheme";
 import ChartFrame from "./ChartFrame";
 
 // Compara o custo médio por km de cada combustível (ex.: gasolina x etanol). O número de
@@ -16,13 +17,24 @@ export default function FuelComparisonChart({ fuels }: { fuels: FuelComparison[]
         (f) => `${fuelLabel(f.fuelType)}: ${formatMoney(f.averageCostPerKm)} por km (${f.cycles} ciclo(s))`,
       )}
     >
-      <ResponsiveContainer width="100%" height={240}>
-        <BarChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="label" />
-          <YAxis />
-          <Tooltip />
-          <Bar dataKey="averageCostPerKm" name="R$/km" fill="#1b4d9c" />
+      <ResponsiveContainer width="100%" height={220}>
+        <BarChart data={data} margin={{ top: 22, right: 12, bottom: 0, left: -4 }}>
+          <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
+          <XAxis dataKey="label" tick={{ ...AXIS_TICK, fontSize: 13 }} axisLine={AXIS_LINE} tickLine={false} />
+          <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} tickFormatter={(v) => formatMoney(Number(v))} />
+          <Tooltip {...TOOLTIP_STYLE} formatter={(v) => formatMoney(Number(v))} cursor={false} />
+          <Bar dataKey="averageCostPerKm" name="R$/km" fill={CHART_COLORS.series} stroke={CHART_COLORS.ink} strokeWidth={2}>
+            {/* O valor escrito em cima de cada barra: a comparação não depende só da altura. */}
+            <LabelList
+              dataKey="averageCostPerKm"
+              position="top"
+              formatter={(v) => formatMoney(Number(v))}
+              fill={CHART_COLORS.ink}
+              fontFamily="var(--font-display)"
+              fontWeight={700}
+              fontSize={15}
+            />
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </ChartFrame>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../api/client";
 import type {
   ConsumptionPoint,
@@ -16,7 +16,7 @@ import MonthlySpendChart from "../charts/MonthlySpendChart";
 import PricePerLiterChart from "../charts/PricePerLiterChart";
 import RefuelingForm from "../components/RefuelingForm";
 import RefuelingTable from "../components/RefuelingTable";
-import { formatMoney, formatNumber } from "../format";
+import { formatNumber } from "../format";
 
 // Tudo que o painel mostra vem de endpoints de estatística do backend. O front NÃO recalcula
 // consumo, preço por litro etc.: só desenha o que chegou. Assim a regra de negócio fica em
@@ -31,8 +31,9 @@ interface Stats {
 
 type Period = "all" | "12";
 
-// Qual abastecimento o formulário está tratando: nenhum, um novo, ou um existente (editar).
-type FormState = { mode: "closed" } | { mode: "new" } | { mode: "edit"; refueling: Refueling };
+// O formulário de abastecimento fica SEMPRE visível no topo (registrar vem antes de analisar).
+// Este estado só diz o que ele está tratando: um abastecimento novo (null) ou um existente
+// que a pessoa mandou editar. Editar reaproveita o mesmo formulário, no mesmo lugar.
 
 export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
   const [period, setPeriod] = useState<Period>("all");
@@ -43,7 +44,11 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
   const [statsError, setStatsError] = useState<string | null>(null);
   const [listError, setListError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [form, setForm] = useState<FormState>({ mode: "closed" });
+  const [editing, setEditing] = useState<Refueling | null>(null);
+  // Sobe a cada gravação de um abastecimento NOVO: a key diferente faz o React montar um
+  // formulário limpo (campos vazios), pronto para o próximo lançamento.
+  const [formResets, setFormResets] = useState(0);
+  const registerRef = useRef<HTMLElement>(null);
   // Contador que, ao mudar, manda recarregar os dados (depois de salvar ou excluir).
   const [reloadKey, setReloadKey] = useState(0);
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
@@ -106,96 +111,128 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
   }
 
   function handleSaved() {
-    setForm({ mode: "closed" });
+    setEditing(null);
+    setFormResets((n) => n + 1);
     reload();
   }
 
+  // Ao clicar em "Editar" na tabela (lá embaixo), leva a pessoa até o formulário do topo e
+  // põe o cursor no primeiro campo, senão ela não perceberia que o formulário mudou.
+  useEffect(() => {
+    if (editing === null) return;
+    registerRef.current?.scrollIntoView?.({ block: "start" });
+    registerRef.current?.querySelector<HTMLElement>("input")?.focus();
+  }, [editing]);
+
   const hasCycles = stats !== null && stats.consumption.length > 0;
+  const plateMeta = [vehicle.year, `Tanque de ${formatNumber(vehicle.tankCapacityLiters, 0)} L`]
+    .filter((part) => part !== null && part !== "")
+    .join(" · ");
 
   return (
-    <main>
-      <h1>{vehicle.name}</h1>
-      <p>
-        {[vehicle.plate, vehicle.year, `tanque de ${formatNumber(vehicle.tankCapacityLiters, 0)} L`]
-          .filter((part) => part !== null && part !== "")
-          .join(" · ")}
-      </p>
+    <main className="page">
+      {/* A placa do carro identifica o veículo: reutiliza a peça .plate (sem a gota, que é só
+          da marca na entrada). O nome é o h1 da tela. */}
+      <section className="plate vehicle-plate" aria-label="Seu carro">
+        <div className="plate__band">
+          <span className="vehicle-plate__meta">{plateMeta}</span>
+          <span className="plate__legend" aria-hidden="true">
+            km/l
+          </span>
+        </div>
+        <div className="vehicle-plate__body">
+          <h1 className="vehicle-plate__name plate__characters">{vehicle.name}</h1>
+          {vehicle.plate && <p className="vehicle-plate__id plate__characters">{vehicle.plate}</p>}
+        </div>
+      </section>
 
       {statsError && (
         <p role="alert" className="alert">Não foi possível carregar as estatísticas: {statsError}</p>
       )}
 
-      <div className="field">
-        <label htmlFor="period">Período</label>
-        <select id="period" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
-          <option value="all">Todo o histórico</option>
-          <option value="12">Últimos 12 meses</option>
-        </select>
-      </div>
+      {/* Registro primeiro: o formulário nunca fica escondido atrás de um botão. */}
+      <section className="panel" ref={registerRef}>
+        <div className="panel__head">
+          <h2 className="panel__title">{editing ? "Editar abastecimento" : "Novo abastecimento"}</h2>
+        </div>
+        <RefuelingForm
+          // key faz o React criar um formulário NOVO ao trocar de abastecimento, em vez de
+          // reaproveitar o estado (campos digitados) do anterior.
+          key={editing ? `edit-${editing.id}` : `new-${formResets}`}
+          vehicleId={vehicle.id}
+          refueling={editing ?? undefined}
+          onSaved={handleSaved}
+          onCancel={editing ? () => setEditing(null) : undefined}
+        />
+      </section>
 
-      {stats === null && !statsError && <p>Carregando…</p>}
+      {stats === null && !statsError && <p className="loading" role="status">Carregando…</p>}
 
-      {stats !== null && (
-        <>
-          <section>
-            <h2>Resumo</h2>
-            <dl>
-              <dt>Consumo médio</dt>
-              <dd>{stats.summary.averageKmPerLiter === null ? "-" : `${formatNumber(stats.summary.averageKmPerLiter)} km/l`}</dd>
-              <dt>Último consumo</dt>
-              <dd>{stats.summary.lastKmPerLiter === null ? "-" : `${formatNumber(stats.summary.lastKmPerLiter)} km/l`}</dd>
-              <dt>Custo médio por km</dt>
-              <dd>{stats.summary.averageCostPerKm === null ? "-" : formatMoney(stats.summary.averageCostPerKm)}</dd>
-            </dl>
-          </section>
-
-          {/* Sem ciclo não há o que desenhar: em vez de gráficos vazios, explicamos como começar. */}
-          {!hasCycles && (
-            <p>
-              Ainda não há consumo para mostrar. Para calcular o consumo, registre pelo menos dois
-              abastecimentos com tanque completo (marque "Tanque completo" ao encher o tanque até o fim).
-            </p>
-          )}
-          {hasCycles && <ConsumptionChart points={stats.consumption} />}
-          {hasCycles && <CostPerKmChart points={stats.consumption} />}
-          {hasCycles && stats.fuelComparison.length > 0 && <FuelComparisonChart fuels={stats.fuelComparison} />}
-          {stats.pricePerLiter.length > 0 && <PricePerLiterChart points={stats.pricePerLiter} />}
-          {stats.monthlySpend.length > 0 && <MonthlySpendChart months={stats.monthlySpend} />}
-        </>
+      {stats !== null && hasCycles && (
+        <ConsumptionChart
+          points={stats.consumption}
+          averageKmPerLiter={stats.summary.averageKmPerLiter}
+          averageCostPerKm={stats.summary.averageCostPerKm}
+        />
       )}
 
-      <section>
-        <h2>Abastecimentos</h2>
-        {form.mode === "closed" && (
-          <button type="button" className="button" onClick={() => setForm({ mode: "new" })}>
-            Novo abastecimento
-          </button>
-        )}
-        {form.mode !== "closed" && (
-          <RefuelingForm
-            // key faz o React criar um formulário NOVO ao trocar de abastecimento, em vez de
-            // reaproveitar o estado (campos digitados) do anterior.
-            key={form.mode === "edit" ? form.refueling.id : "new"}
-            vehicleId={vehicle.id}
-            refueling={form.mode === "edit" ? form.refueling : undefined}
-            onSaved={handleSaved}
-            onCancel={() => setForm({ mode: "closed" })}
-          />
-        )}
+      {/* Sem ciclo não há o que desenhar: em vez de gráficos vazios, explicamos como começar. */}
+      {stats !== null && !hasCycles && (
+        <section className="panel">
+          <div className="panel__head">
+            <h2 className="panel__title">Seu consumo</h2>
+          </div>
+          <p className="empty">
+            Ainda não há consumo para mostrar. Para calcular o consumo, registre pelo menos dois
+            abastecimentos com tanque completo (marque "Tanque completo" ao encher o tanque até o fim).
+          </p>
+        </section>
+      )}
+
+      <section className="panel">
+        <div className="panel__head">
+          <h2 className="panel__title">Abastecimentos</h2>
+        </div>
         {deleteError && (
           <p role="alert" className="alert">{deleteError}</p>
         )}
         {listError && (
           <p role="alert" className="alert">Não foi possível carregar os abastecimentos: {listError}</p>
         )}
+        {refuelings === null && !listError && <p className="loading" role="status">Carregando…</p>}
         {refuelings !== null && (
           <RefuelingTable
             refuelings={refuelings}
-            onEdit={(r) => setForm({ mode: "edit", refueling: r })}
+            onEdit={(r) => setEditing(r)}
             onDelete={deleteRefueling}
           />
         )}
       </section>
+
+      {/* Os demais gráficos, em grade. O período vale para o consumo e para todos os gráficos. */}
+      {stats !== null && (
+        <section aria-labelledby="more-charts-title">
+          <div className="panel__head">
+            <h2 id="more-charts-title" className="panel__title">Custos e comparações</h2>
+            <div className="period">
+              <label htmlFor="period">Período</label>
+              <select id="period" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
+                <option value="all">Todo o histórico</option>
+                <option value="12">Últimos 12 meses</option>
+              </select>
+            </div>
+          </div>
+          {!hasCycles && stats.pricePerLiter.length === 0 && stats.monthlySpend.length === 0 && (
+            <p className="loading">Os gráficos de custo, preço e gasto aparecem aqui depois dos primeiros abastecimentos.</p>
+          )}
+          <div className="charts-grid">
+            {hasCycles && <CostPerKmChart points={stats.consumption} />}
+            {stats.pricePerLiter.length > 0 && <PricePerLiterChart points={stats.pricePerLiter} />}
+            {stats.monthlySpend.length > 0 && <MonthlySpendChart months={stats.monthlySpend} />}
+            {hasCycles && stats.fuelComparison.length > 0 && <FuelComparisonChart fuels={stats.fuelComparison} />}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

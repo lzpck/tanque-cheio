@@ -53,41 +53,48 @@ export default function SettingsPage() {
   const describedBy = error ? "settings-error" : undefined;
 
   return (
-    <main>
-      <h1>Configurações</h1>
-      {!loaded && !error && <p>Carregando…</p>}
-      {error && !loaded && (
-        <p role="alert" className="alert">{error}</p>
-      )}
-      {loaded && (
-        <form onSubmit={handleSubmit}>
-          <div className="field">
-            <label htmlFor="settings-alert">
-              <input id="settings-alert" type="checkbox" checked={alertEnabled}
-                onChange={(e) => setAlertEnabled(e.target.checked)} />{" "}
-              Avisar quando o consumo ficar fora da faixa
-            </label>
-          </div>
-          <div className="field">
-            <label htmlFor="settings-min">Consumo mínimo (km/l)</label>
-            <input id="settings-min" type="number" inputMode="decimal" min="0" step="any" required value={min}
-              aria-invalid={invalid} aria-describedby={describedBy} onChange={(e) => setMin(e.target.value)} />
-          </div>
-          <div className="field">
-            <label htmlFor="settings-max">Consumo máximo (km/l)</label>
-            <input id="settings-max" type="number" inputMode="decimal" min="0" step="any" required value={max}
-              aria-invalid={invalid} aria-describedby={describedBy} onChange={(e) => setMax(e.target.value)} />
-          </div>
-          {error && (
-            <p id="settings-error" role="alert" className="alert">{error}</p>
-          )}
-          {/* role="status" anuncia a confirmação sem interromper (diferente do alert, de erro). */}
-          {saved && <p role="status">Configurações salvas.</p>}
-          <button type="submit" className="button" disabled={submitting}>
-            {submitting ? "Salvando…" : "Salvar"}
-          </button>
-        </form>
-      )}
+    <main className="page page--narrow">
+      <section className="panel">
+        <h1 className="page__title">Configurações</h1>
+        <p className="panel__lead">
+          O consumo fora desta faixa é marcado como suspeito no painel, para você conferir se digitou certo.
+        </p>
+        {!loaded && !error && <p className="loading" role="status">Carregando…</p>}
+        {error && !loaded && (
+          <p role="alert" className="alert">{error}</p>
+        )}
+        {loaded && (
+          <form className="form-grid" onSubmit={handleSubmit}>
+            <div className="field field--check field--check-plain field--wide">
+              <label htmlFor="settings-alert">
+                <input id="settings-alert" type="checkbox" checked={alertEnabled}
+                  onChange={(e) => setAlertEnabled(e.target.checked)} />
+                Avisar quando o consumo ficar fora da faixa
+              </label>
+            </div>
+            <div className="field">
+              <label htmlFor="settings-min">Consumo mínimo (km/l)</label>
+              <input id="settings-min" type="number" inputMode="decimal" min="0" step="any" required value={min}
+                aria-invalid={invalid} aria-describedby={describedBy} onChange={(e) => setMin(e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="settings-max">Consumo máximo (km/l)</label>
+              <input id="settings-max" type="number" inputMode="decimal" min="0" step="any" required value={max}
+                aria-invalid={invalid} aria-describedby={describedBy} onChange={(e) => setMax(e.target.value)} />
+            </div>
+            {error && (
+              <p id="settings-error" role="alert" className="alert">{error}</p>
+            )}
+            {/* role="status" anuncia a confirmação sem interromper (diferente do alert, de erro). */}
+            {saved && <p role="status" className="notice field--wide">Configurações salvas.</p>}
+            <div className="field--wide">
+              <button type="submit" className="button" disabled={submitting}>
+                {submitting ? "Salvando…" : "Salvar"}
+              </button>
+            </div>
+          </form>
+        )}
+      </section>
     </main>
   );
 }

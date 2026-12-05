@@ -203,7 +203,9 @@ a:hover {
   color: var(--ink-soft);
 }
 
-.field input {
+/* Campos de texto, número, data e lista. O :not(checkbox) existe porque a caixa de marcar
+   também é um <input> e não pode herdar altura de 3rem nem largura total. */
+.field :is(input, select):not([type="checkbox"]) {
   width: 100%;
   height: 3rem;
   padding: 0 14px;
@@ -214,18 +216,18 @@ a:hover {
   font: 500 1.0625rem var(--font-body);
 }
 
-.field input:hover {
+.field :is(input, select):not([type="checkbox"]):hover {
   border-color: var(--plate-blue);
 }
 
 /* Campo com erro: a borda acompanha a cor do alerta, além da mensagem em texto. */
-.field input[aria-invalid="true"] {
+.field :is(input, select)[aria-invalid="true"] {
   border-color: var(--danger-ink);
 }
 
 .field__hint {
   display: block;
-  margin-top: 6px;
+  margin: 6px 0 0;
   font-size: 0.875rem;
   color: var(--ink-soft);
 }
@@ -270,7 +272,8 @@ a:hover {
 /* Um único momento de movimento: a placa assenta no lugar ao abrir a tela. O texto já
    está visível desde o início (só desliza 8px), e quem prefere menos movimento não vê nada. */
 @media (prefers-reduced-motion: no-preference) {
-  .auth__plate {
+  .auth__plate,
+  .vehicle-plate {
     animation: plate-settle 420ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
@@ -289,5 +292,559 @@ a:hover {
   }
   .plate__band {
     padding: 8px 16px;
+  }
+}
+
+/* =====================================================================================
+   TELAS INTERNAS (depois do login): "Registro primeiro"
+   O painel segue a ordem de uso: identificar o carro, lançar o abastecimento, ler o
+   consumo, conferir a tabela e só então explorar os outros gráficos. Tudo reutiliza os
+   mesmos tokens e a mesma regra do mundo "placa": cor chapada, borda escura carrega a
+   profundidade, números de dados em letra de placa.
+   ===================================================================================== */
+
+/* Texto só para leitor de tela (ex.: legenda da tabela, já anunciada pelo título visível). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Faixa superior ---------- */
+
+.topbar {
+  background: var(--plate-blue);
+  color: var(--plate-white);
+}
+
+.topbar__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(100% - 32px, 80rem);
+  margin: 0 auto;
+  padding: 10px 0;
+}
+
+/* A marca é só texto (a gota fica restrita à placa de entrada). */
+.topbar__brand {
+  color: var(--plate-white);
+  text-decoration: none;
+  font: 700 1.375rem/1 var(--font-display);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.topbar__brand:hover {
+  color: var(--plate-white);
+}
+
+.topbar__links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* "Configurações" é link e "Sair" é botão (ação, não endereço); os dois ficam com a mesma
+   cara para a pessoa não ter de distinguir. */
+.topbar__link {
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--plate-white);
+  font: 600 1rem/1.2 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+.topbar__link:hover {
+  color: var(--plate-white);
+  text-decoration-thickness: 2px;
+}
+
+/* O contorno azul padrão sumiria sobre a faixa azul: aqui o foco é branco. */
+.topbar :focus-visible {
+  outline-color: var(--plate-white);
+}
+
+/* ---------- Colunas e painéis ---------- */
+
+/* Coluna central, igual para o painel e para as demais telas internas. */
+.page {
+  width: min(100% - 32px, 80rem);
+  margin: 0 auto;
+  padding: 24px 0 56px;
+  display: grid;
+  gap: 24px;
+}
+.page--narrow {
+  width: min(100% - 32px, 36rem);
+}
+
+.panel {
+  background: var(--plate-white);
+  border: var(--border-plate) solid var(--ink);
+  border-radius: var(--radius-plate);
+  padding: 22px 24px 24px;
+  min-width: 0; /* deixa o gráfico e a tabela encolherem dentro da grade em vez de estourar */
+}
+
+.panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+}
+
+/* Título de seção em letra de placa, menor que o título da tela. */
+.panel__title,
+.page__title {
+  margin: 0;
+  font: 700 1.5rem/1.1 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.page__title {
+  font-size: 2.25rem;
+  margin-bottom: 8px;
+}
+
+.panel__lead {
+  margin: 0 0 20px;
+  color: var(--ink-soft);
+}
+
+/* ---------- A placa do carro (identificação do veículo) ---------- */
+
+.vehicle-plate {
+  width: min(100%, 38rem);
+}
+
+.vehicle-plate__body {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding: 14px 20px 12px;
+}
+
+.vehicle-plate__name {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* O texto da placa em si: caracteres de placa, maiores que o nome do carro. */
+.vehicle-plate__id {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.vehicle-plate__meta {
+  font: 600 0.9375rem/1 var(--font-body);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Formulário de abastecimento (painel "Novo abastecimento") ---------- */
+
+/* Quatro colunas no computador: primeira fileira com data, km, litros e valor; segunda com
+   combustível, posto, tanque completo e o botão Salvar à direita. */
+.refuel-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 20px;
+  align-items: start;
+}
+.refuel-form .field {
+  margin: 0;
+}
+.refuel-form .alert {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* Caixa de marcar: o rótulo inteiro é a área de clique (mais fácil de acertar). Como os
+   outros campos têm um rótulo pequeno acima, aqui um espaço equivalente mantém a caixa
+   alinhada com os campos vizinhos. */
+.field--check {
+  padding-top: calc(0.8125rem * 1.2 + 6px);
+}
+.field--check label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 3rem;
+  margin: 0;
+  padding: 0 14px;
+  border: var(--border-control) solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--plate-white);
+  color: var(--ink);
+  font: 600 1rem/1.2 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.field--check label:hover {
+  border-color: var(--plate-blue);
+}
+.field--check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--plate-blue);
+}
+
+.refuel-form__actions {
+  display: flex;
+  gap: 12px;
+  padding-top: calc(0.8125rem * 1.2 + 6px);
+}
+.refuel-form__actions .button {
+  flex: 1;
+}
+
+/* ---------- Botões menores (tabela, formulário de edição) ---------- */
+
+.button--compact {
+  width: auto;
+  height: 2.25rem;
+  padding: 0 14px;
+  font-size: 1.0625rem;
+}
+
+/* Secundário: fundo branco e borda escura, para não competir com o azul do primário. */
+.button--ghost {
+  background: var(--plate-white);
+  color: var(--ink);
+  border: var(--border-control) solid var(--ink);
+}
+.button--ghost:hover:not(:disabled) {
+  background: var(--ground);
+  color: var(--ink);
+}
+.button--ghost:disabled {
+  background: var(--plate-white);
+  color: var(--ink-soft);
+  border-color: var(--ink-soft);
+}
+
+/* Excluir de verdade: vermelho de erro, só no passo de confirmação. */
+.button--danger {
+  background: var(--danger-ink);
+}
+.button--danger:hover:not(:disabled) {
+  background: var(--ink);
+}
+
+/* ---------- Consumo atual e série recente ---------- */
+
+.consumption {
+  display: grid;
+  grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+  gap: 24px 32px;
+  align-items: start;
+}
+
+/* O consumo atual escrito como caracteres de placa: é a peça de assinatura do painel. */
+.reading {
+  box-shadow: none; /* a sombra de assentamento é só da placa do carro */
+}
+.reading__body {
+  padding: 14px 20px 16px;
+}
+.reading__value {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 4rem;
+  line-height: 1;
+}
+.reading__unit {
+  font-size: 1.5rem;
+  color: var(--plate-blue);
+}
+.reading__note {
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+/* Se o último ciclo estiver fora da faixa: âmbar só aqui, texto em amber-ink sobre amber-tint. */
+.reading--warn .reading__body {
+  background: var(--amber-tint);
+}
+.reading--warn .reading__note {
+  color: var(--amber-ink);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* Médias em lista de definição simples: duas linhas com divisória, não cartões. */
+.facts {
+  margin: 16px 0 0;
+}
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
+.facts dt {
+  color: var(--ink-soft);
+}
+.facts dd {
+  margin: 0;
+  font: 700 1.25rem/1.2 var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Gráficos ---------- */
+
+.chart__summary {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  max-width: 65ch;
+}
+.chart__plot {
+  min-width: 0;
+}
+
+/* Valores do gráfico em texto: no consumo fica aberto (é onde mora o aviso de fora da
+   faixa); nos demais fica recolhido para não repetir dezenas de linhas. */
+.chart__values {
+  margin-top: 12px;
+}
+.chart__values > summary {
+  display: inline-block;
+  padding: 4px 0;
+  color: var(--plate-blue);
+  font-weight: 600;
+  cursor: pointer;
+  text-underline-offset: 3px;
+  text-decoration: underline;
+}
+.chart__values > summary:hover {
+  color: var(--plate-blue-deep);
+}
+
+.points {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0 20px;
+}
+.points li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+/* "km/l" é unidade, não caractere de placa: sem caixa alta forçada. */
+.points .plate__characters {
+  text-transform: none;
+}
+
+/* Ponto fora da faixa. Em texto grande e em negrito (o par amber-ink/amber-tint fica um
+   pouco abaixo de 4,5:1, então só passa como texto grande), com borda inteira. */
+.flag {
+  display: inline-block;
+  padding: 0 8px;
+  border: var(--border-control) solid var(--amber-ink);
+  border-radius: var(--radius-control);
+  background: var(--amber-tint);
+  color: var(--amber-ink);
+  font: 700 1.25rem/1.4 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* O seletor de período fica ao lado do título da grade de gráficos. */
+.period {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.period label {
+  font: 600 0.8125rem/1.2 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.period select {
+  height: 2.5rem;
+  padding: 0 12px;
+  border: var(--border-control) solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--plate-white);
+  color: var(--ink);
+  font: 500 1rem var(--font-body);
+}
+.period select:hover {
+  border-color: var(--plate-blue);
+}
+
+/* ---------- Tabela de abastecimentos ---------- */
+
+/* Em tela estreita a tabela rola dentro do painel, em vez de estourar a página. */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.data-table th {
+  padding: 8px 12px;
+  border-bottom: var(--border-control) solid var(--ink);
+  text-align: left;
+  font: 600 0.75rem/1.2 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+.data-table th.num,
+.data-table td.num {
+  text-align: right;
+}
+/* Números de dados em letra de placa, tabulares (colunas alinham pelo dígito). */
+.data-table td.num {
+  font: 700 1.125rem/1.2 var(--font-display);
+  letter-spacing: 0.04em;
+}
+.data-table .actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+/* Linha pedindo confirmação de exclusão: fundo de erro, para o passo não passar batido. */
+.data-table tr.is-confirming td {
+  background: var(--danger-tint);
+}
+
+/* ---------- Estados: vazio, carregando, confirmação ---------- */
+
+/* Vazio: borda tracejada inteira (ainda é um objeto, só que "por preencher"). */
+.empty {
+  margin: 0;
+  padding: 20px;
+  border: var(--border-control) dashed var(--ink-soft);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  max-width: 65ch;
+}
+
+.loading {
+  margin: 0;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+/* Confirmação de gravação (ex.: configurações salvas): azul de faixa, borda inteira. */
+.notice {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: var(--border-control) solid var(--plate-blue);
+  border-radius: var(--radius-control);
+  background: var(--plate-white);
+  color: var(--plate-blue-deep);
+  font-weight: 600;
+}
+
+/* Caixa "Avisar quando…" nas configurações: mesmo desenho da caixa de marcar do formulário. */
+.field--check.field--check-plain {
+  padding-top: 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+}
+.form-grid > .field--wide,
+.form-grid > .alert,
+.form-grid > .notice {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Telas médias e estreitas ---------- */
+
+@media (max-width: 64rem) {
+  .refuel-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .consumption {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  .panel {
+    padding: 18px 16px 20px;
+  }
+  .refuel-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .refuel-form__actions {
+    padding-top: 0;
+    flex-direction: column;
+  }
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vehicle-plate__name {
+    font-size: 1.75rem;
+  }
+  .vehicle-plate__id {
+    font-size: 2rem;
+  }
+  .reading__value {
+    font-size: 3.5rem;
+  }
+  .topbar__brand {
+    font-size: 1.125rem;
+    letter-spacing: 0.14em;
+  }
+  .topbar__links {
+    gap: 14px;
+  }
+  .period {
+    flex-wrap: wrap;
   }
 }

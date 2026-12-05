@@ -32,8 +32,10 @@ describe("DashboardPage", () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Consumo (km/l)" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Custo por km" })).not.toBeInTheDocument();
-    // O caminho para sair do estado vazio continua à mão.
-    expect(screen.getByRole("button", { name: "Novo abastecimento" })).toBeInTheDocument();
+    // O caminho para sair do estado vazio está sempre à mão: o formulário "Novo abastecimento"
+    // fica visível no topo, sem precisar clicar em um botão para abri-lo.
+    expect(screen.getByRole("heading", { name: "Novo abastecimento" })).toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "Novo abastecimento" })).toBeInTheDocument();
   });
 
   it("marksOutOfRangePoint", async () => {
@@ -83,5 +85,25 @@ describe("DashboardPage", () => {
     await screen.findByText(/pelo menos dois abastecimentos/);
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Não foi possível carregar os abastecimentos: Falha ao listar.");
+  });
+
+  it("reusesTheTopFormToEditARefueling", async () => {
+    const refueling = {
+      id: 9, date: "2026-03-10", odometerKm: 10000, liters: 40, totalPrice: 240,
+      fuelType: "ETHANOL", station: null, fullTank: true, pricePerLiter: 6,
+    };
+    stubFetchByRoute(routes({ "GET /api/vehicles/1/refuelings": [refueling] }));
+    render(<DashboardPage vehicle={vehicle} />);
+
+    // Escolher "Editar" na tabela troca o título do mesmo formulário, que já vem preenchido;
+    // "Cancelar" só existe nesse modo e devolve o formulário ao estado de novo lançamento.
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Editar abastecimento de 10/03/2026" }));
+    expect(screen.getByRole("heading", { name: "Editar abastecimento" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Km do odômetro")).toHaveValue(10000);
+
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.getByRole("heading", { name: "Novo abastecimento" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Km do odômetro")).toHaveValue(null);
   });
 });

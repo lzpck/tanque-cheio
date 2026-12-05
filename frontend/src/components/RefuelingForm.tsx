@@ -10,7 +10,8 @@ interface RefuelingFormProps {
   refueling?: Refueling;
   /** Chamado depois que a API aceitou: a tela pai fecha o formulário e recarrega os dados. */
   onSaved: () => void;
-  onCancel: () => void;
+  /** Só existe ao editar: no formulário de um abastecimento novo não há o que cancelar. */
+  onCancel?: () => void;
 }
 
 // Data de hoje no formato "AAAA-MM-DD" que o <input type="date"> espera, usando o relógio
@@ -72,7 +73,7 @@ export default function RefuelingForm({ vehicleId, refueling, onSaved, onCancel 
   const describedBy = error ? "refueling-error" : undefined;
 
   return (
-    <form onSubmit={handleSubmit} aria-label={refueling ? "Editar abastecimento" : "Novo abastecimento"}>
+    <form className="refuel-form" onSubmit={handleSubmit} aria-label={refueling ? "Editar abastecimento" : "Novo abastecimento"}>
       <div className="field">
         <label htmlFor="refueling-date">Data</label>
         <input id="refueling-date" type="date" required value={date} aria-invalid={invalid}
@@ -111,23 +112,30 @@ export default function RefuelingForm({ vehicleId, refueling, onSaved, onCancel 
           aria-invalid={invalid} aria-describedby={describedBy}
           onChange={(e) => setStation(e.target.value)} />
       </div>
-      <div className="field">
+      <div className="field field--check">
         <label htmlFor="refueling-full">
           <input id="refueling-full" type="checkbox" checked={fullTank}
-            onChange={(e) => setFullTank(e.target.checked)} />{" "}
+            aria-describedby="refueling-full-hint"
+            onChange={(e) => setFullTank(e.target.checked)} />
           Tanque completo
         </label>
-        <p className="field__hint">
+        <p id="refueling-full-hint" className="field__hint">
           Marque quando encheu o tanque até o fim: é isso que permite calcular o consumo.
         </p>
+      </div>
+      <div className="refuel-form__actions">
+        <button type="submit" className="button" disabled={submitting}>
+          {submitting ? "Salvando…" : "Salvar"}
+        </button>
+        {onCancel && (
+          <button type="button" className="button button--ghost" onClick={onCancel} disabled={submitting}>
+            Cancelar
+          </button>
+        )}
       </div>
       {error && (
         <p id="refueling-error" role="alert" className="alert">{error}</p>
       )}
-      <button type="submit" className="button" disabled={submitting}>
-        {submitting ? "Salvando…" : "Salvar"}
-      </button>{" "}
-      <button type="button" onClick={onCancel} disabled={submitting}>Cancelar</button>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { MonthlySpend } from "../api/types";
 import { formatMoney, formatMonth } from "../format";
+import { AXIS_LINE, AXIS_TICK, CHART_COLORS, TOOLTIP_STYLE } from "./chartTheme";
 import ChartFrame from "./ChartFrame";
 
 export default function MonthlySpendChart({ months }: { months: MonthlySpend[] }) {
@@ -11,13 +12,13 @@ export default function MonthlySpendChart({ months }: { months: MonthlySpend[] }
       summary={`${months.length} mês(es) com abastecimento; total de ${formatMoney(total)} no período.`}
       items={months.map((m) => `${formatMonth(m.month)}: ${formatMoney(m.total)}`)}
     >
-      <ResponsiveContainer width="100%" height={240}>
-        <BarChart data={months}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="month" tickFormatter={formatMonth} />
-          <YAxis />
-          <Tooltip />
-          <Bar dataKey="total" name="Gasto (R$)" fill="#1b4d9c" />
+      <ResponsiveContainer width="100%" height={220}>
+        <BarChart data={months} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
+          <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
+          <XAxis dataKey="month" tickFormatter={formatMonth} tick={AXIS_TICK} axisLine={AXIS_LINE} tickLine={false} />
+          <YAxis tick={AXIS_TICK} axisLine={false} tickLine={false} tickFormatter={(v) => formatMoney(Number(v))} />
+          <Tooltip {...TOOLTIP_STYLE} labelFormatter={(l) => formatMonth(String(l))} formatter={(v) => formatMoney(Number(v))} cursor={false} />
+          <Bar dataKey="total" name="Gasto (R$)" fill={CHART_COLORS.series} stroke={CHART_COLORS.ink} strokeWidth={2} />
         </BarChart>
       </ResponsiveContainer>
     </ChartFrame>

@@ -30,63 +30,77 @@ export default function RefuelingTable({ refuelings, onEdit, onDelete }: Refueli
   }
 
   if (refuelings.length === 0) {
-    return <p>Nenhum abastecimento registrado ainda.</p>;
+    return (
+      <p className="empty">
+        Nenhum abastecimento registrado ainda. Preencha o painel "Novo abastecimento" acima com
+        data, km, litros e valor para lançar o primeiro.
+      </p>
+    );
   }
 
   return (
-    <table>
-      <caption>Abastecimentos registrados</caption>
-      <thead>
-        <tr>
-          <th scope="col">Data</th>
-          <th scope="col">Km</th>
-          <th scope="col">Litros</th>
-          <th scope="col">Valor total</th>
-          <th scope="col">Preço por litro</th>
-          <th scope="col">Combustível</th>
-          <th scope="col">Posto</th>
-          <th scope="col">Tanque completo</th>
-          <th scope="col">Ações</th>
-        </tr>
-      </thead>
-      <tbody>
-        {refuelings.map((r) => (
-          <tr key={r.id}>
-            <td>{formatDate(r.date)}</td>
-            <td>{r.odometerKm}</td>
-            <td>{formatNumber(r.liters, 2)}</td>
-            <td>{formatMoney(r.totalPrice)}</td>
-            <td>{formatMoney(r.pricePerLiter)}</td>
-            <td>{fuelLabel(r.fuelType)}</td>
-            <td>{r.station ?? "-"}</td>
-            <td>{r.fullTank ? "Sim" : "Não"}</td>
-            <td>
-              {confirmingId === r.id ? (
-                <>
-                  <button type="button" disabled={deletingId === r.id} onClick={() => confirmDelete(r)}>
-                    {deletingId === r.id ? "Excluindo…" : "Confirmar exclusão"}
-                  </button>{" "}
-                  <button type="button" disabled={deletingId === r.id} onClick={() => setConfirmingId(null)}>
-                    Cancelar
-                  </button>
-                </>
-              ) : (
-                <>
-                  {/* O nome acessível inclui a data para leitores de tela distinguirem as linhas. */}
-                  <button type="button" aria-label={`Editar abastecimento de ${formatDate(r.date)}`}
-                    onClick={() => onEdit(r)}>
-                    Editar
-                  </button>{" "}
-                  <button type="button" aria-label={`Excluir abastecimento de ${formatDate(r.date)}`}
-                    onClick={() => setConfirmingId(r.id)}>
-                    Excluir
-                  </button>
-                </>
-              )}
-            </td>
+    // Em tela estreita a tabela rola para os lados dentro desta caixa; tabIndex deixa o
+    // teclado rolar também, e o nome acessível diz o que é a região.
+    <div className="table-wrap" role="region" aria-label="Tabela de abastecimentos" tabIndex={0}>
+      <table className="data-table">
+        <caption className="sr-only">Abastecimentos registrados</caption>
+        <thead>
+          <tr>
+            <th scope="col">Data</th>
+            <th scope="col" className="num">Km</th>
+            <th scope="col" className="num">Litros</th>
+            <th scope="col" className="num">Valor total</th>
+            <th scope="col" className="num">Preço por litro</th>
+            <th scope="col">Combustível</th>
+            <th scope="col">Posto</th>
+            <th scope="col">Tanque completo</th>
+            <th scope="col" className="num">Ações</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {refuelings.map((r) => (
+            <tr key={r.id} className={confirmingId === r.id ? "is-confirming" : undefined}>
+              <td>{formatDate(r.date)}</td>
+              <td className="num">{r.odometerKm}</td>
+              <td className="num">{formatNumber(r.liters, 2)}</td>
+              <td className="num">{formatMoney(r.totalPrice)}</td>
+              <td className="num">{formatMoney(r.pricePerLiter)}</td>
+              <td>{fuelLabel(r.fuelType)}</td>
+              <td>{r.station ?? "-"}</td>
+              <td>{r.fullTank ? "Sim" : "Não"}</td>
+              <td>
+                <div className="actions">
+                  {confirmingId === r.id ? (
+                    <>
+                      <button type="button" className="button button--compact button--danger"
+                        disabled={deletingId === r.id} onClick={() => confirmDelete(r)}>
+                        {deletingId === r.id ? "Excluindo…" : "Confirmar exclusão"}
+                      </button>
+                      <button type="button" className="button button--compact button--ghost"
+                        disabled={deletingId === r.id} onClick={() => setConfirmingId(null)}>
+                        Cancelar
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {/* O nome acessível inclui a data para leitores de tela distinguirem as linhas. */}
+                      <button type="button" className="button button--compact button--ghost"
+                        aria-label={`Editar abastecimento de ${formatDate(r.date)}`} onClick={() => onEdit(r)}>
+                        Editar
+                      </button>
+                      <button type="button" className="button button--compact button--ghost"
+                        aria-label={`Excluir abastecimento de ${formatDate(r.date)}`}
+                        onClick={() => setConfirmingId(r.id)}>
+                        Excluir
+                      </button>
+                    </>
+                  )}
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

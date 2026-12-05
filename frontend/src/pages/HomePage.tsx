@@ -27,15 +27,15 @@ export default function HomePage() {
 
   if (error) {
     return (
-      <main>
+      <main className="page page--narrow">
         <p role="alert" className="alert">{error}</p>
       </main>
     );
   }
   if (vehicle === undefined) {
     return (
-      <main>
-        <p>Carregando…</p>
+      <main className="page page--narrow">
+        <p className="loading" role="status">Carregando…</p>
       </main>
     );
   }

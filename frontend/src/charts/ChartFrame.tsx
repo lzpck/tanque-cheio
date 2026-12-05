@@ -6,6 +6,10 @@ interface ChartFrameProps {
   summary: string;
   /** Os mesmos pontos do gráfico, em lista, para leitores de tela e para conferir valores. */
   items: ReactNode[];
+  /** Deixa a lista de valores aberta (o gráfico de consumo precisa mostrar o aviso de fora da faixa). */
+  valuesOpen?: boolean;
+  /** Conteúdo ao lado do gráfico (só o consumo usa: a leitura atual e as médias). */
+  aside?: ReactNode;
   children: ReactNode;
 }
 
@@ -13,17 +17,36 @@ interface ChartFrameProps {
 // pontos. Um gráfico em SVG, sozinho, é "mudo" para leitores de tela; o resumo e a lista
 // entregam a mesma informação em texto. Por isso o desenho recebe aria-hidden: quem usa
 // leitor de tela lê a lista e não ouve um SVG confuso.
-export default function ChartFrame({ title, summary, items, children }: ChartFrameProps) {
-  return (
-    <section>
-      <h2>{title}</h2>
-      <p>{summary}</p>
+// A lista fica dentro de um <details>: recolhida por padrão (não repete dezenas de linhas
+// na tela), mas continua no HTML e abre com um clique ou com o teclado.
+export default function ChartFrame({ title, summary, items, valuesOpen = false, aside, children }: ChartFrameProps) {
+  const body = (
+    <div className="chart__plot">
+      <p className="chart__summary">{summary}</p>
       <div aria-hidden="true">{children}</div>
-      <ul>
-        {items.map((item, index) => (
-          <li key={index}>{item}</li>
-        ))}
-      </ul>
+      <details className="chart__values" open={valuesOpen}>
+        <summary>Valores em texto</summary>
+        <ul className="points">
+          {items.map((item, index) => (
+            <li key={index}>{item}</li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+  return (
+    <section className="panel">
+      <div className="panel__head">
+        <h2 className="panel__title">{title}</h2>
+      </div>
+      {aside ? (
+        <div className="consumption">
+          <div>{aside}</div>
+          {body}
+        </div>
+      ) : (
+        body
+      )}
     </section>
   );
 }
