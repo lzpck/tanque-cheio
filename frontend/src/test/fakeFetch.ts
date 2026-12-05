@@ -17,3 +17,21 @@ export function stubFetch(...responses: Array<() => Response | Promise<Response>
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
+
+// Variante para telas que fazem VÁRIAS chamadas ao mesmo tempo (como o painel): em vez de
+// depender da ORDEM das respostas, cada resposta é escolhida pelo método + caminho da URL.
+// Chave no formato "GET /api/settings". O valor pode ser o corpo JSON ou uma função que
+// recebe o pedido e devolve uma Response (para simular erros).
+export function stubFetchByRoute(routes: Record<string, unknown | ((init?: RequestInit) => Response)>) {
+  const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    const key = `${init?.method ?? "GET"} ${url.pathname}`;
+    if (!(key in routes)) {
+      return Promise.resolve(jsonResponse({ error: `rota não prevista no teste: ${key}` }, 500));
+    }
+    const route = routes[key];
+    return Promise.resolve(typeof route === "function" ? route(init) : jsonResponse(route));
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}

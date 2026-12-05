@@ -2,10 +2,12 @@
 // O <BrowserRouter> fica no main.tsx (e os testes usam um MemoryRouter), por isso aqui só
 // ficam as rotas.
 import { Navigate, Route, Routes } from "react-router-dom";
+import AppLayout from "./components/AppLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import SettingsPage from "./pages/SettingsPage";
 
 export default function App() {
   return (
@@ -14,7 +16,11 @@ export default function App() {
       <Route path="/register" element={<RegisterPage />} />
       {/* Tudo dentro deste grupo exige login. */}
       <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<HomePage />} />
+        {/* AppLayout desenha o menu e encaixa a tela escolhida no <Outlet />. */}
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
       </Route>
       {/* Endereço desconhecido: volta ao início (que pede login, se preciso). */}
       <Route path="*" element={<Navigate to="/" replace />} />
