@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiFetch } from "../api/client";
 import type {
   ConsumptionPoint,
@@ -152,6 +153,9 @@ export default function DashboardPage({ vehicle }: { vehicle: Vehicle }) {
       <section className="plate vehicle-plate" aria-label="Seu carro">
         <div className="plate__band">
           <span className="vehicle-plate__meta">{plateMeta}</span>
+          {/* Corrigir os dados do carro (ex.: tamanho do tanque). Reusa a cara do link da barra
+              superior, que já é branco sobre azul. */}
+          <Link className="topbar__link" to="/vehicle/edit">Editar</Link>
           <span className="plate__legend" aria-hidden="true">
             km/l
           </span>

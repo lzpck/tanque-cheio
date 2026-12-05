@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import type { Vehicle } from "../api/types";
 import { jsonResponse, stubFetchByRoute } from "../test/fakeFetch";
@@ -21,10 +22,25 @@ function routes(overrides: Record<string, unknown> = {}) {
   };
 }
 
+// O painel tem um <Link> (para editar o carro), e <Link> só funciona dentro de um roteador:
+// por isso todo teste renderiza o painel dentro de um MemoryRouter.
+function renderDashboard() {
+  return render(<MemoryRouter><DashboardPage vehicle={vehicle} /></MemoryRouter>);
+}
+
 describe("DashboardPage", () => {
+  it("showsEditLinkToVehicleEditPage", async () => {
+    stubFetchByRoute(routes());
+    renderDashboard();
+
+    // O link para corrigir os dados do carro fica na placa que identifica o carro.
+    const link = await screen.findByRole("link", { name: "Editar" });
+    expect(link).toHaveAttribute("href", "/vehicle/edit");
+  });
+
   it("showsEmptyStateWithoutCycles", async () => {
     stubFetchByRoute(routes());
-    render(<DashboardPage vehicle={vehicle} />);
+    renderDashboard();
 
     // Sem ciclo de consumo, a tela ensina como começar em vez de mostrar gráficos vazios.
     expect(
@@ -48,7 +64,7 @@ describe("DashboardPage", () => {
         ],
       }),
     );
-    render(<DashboardPage vehicle={vehicle} />);
+    renderDashboard();
 
     expect(await screen.findByRole("heading", { name: "Consumo (km/l)" })).toBeInTheDocument();
     // O destaque é em TEXTO (não só cor) e aparece só no ponto suspeito.
@@ -64,7 +80,7 @@ describe("DashboardPage", () => {
         [`GET ${stats}/consumption`]: [{ date: "2026-03-10", kmPerLiter: 12, costPerKm: 0.5, outOfRange: false }],
       }),
     );
-    render(<DashboardPage vehicle={vehicle} />);
+    renderDashboard();
     await screen.findByRole("heading", { name: "Consumo (km/l)" });
 
     await userEvent.setup().selectOptions(screen.getByLabelText("Período dos gráficos"), "Últimos 12 meses");
@@ -80,7 +96,7 @@ describe("DashboardPage", () => {
 
   it("hidesPeriodSelectorUntilThereIsData", async () => {
     stubFetchByRoute(routes());
-    render(<DashboardPage vehicle={vehicle} />);
+    renderDashboard();
     await screen.findByText(/pelo menos dois abastecimentos com tanque completo/);
     // Nada para filtrar: o seletor fica escondido.
     expect(screen.queryByLabelText("Período dos gráficos")).not.toBeInTheDocument();
@@ -101,7 +117,7 @@ describe("DashboardPage", () => {
         return Promise.resolve(jsonResponse(body));
       }),
     );
-    render(<DashboardPage vehicle={vehicle} />);
+    renderDashboard();
     await screen.findByRole("heading", { name: "Consumo (km/l)" });
 
     await userEvent.setup().selectOptions(screen.getByLabelText("Período dos gráficos"), "Últimos 12 meses");
@@ -120,7 +136,7 @@ describe("DashboardPage", () => {
         "GET /api/vehicles/1/refuelings": () => jsonResponse({ error: "Falha ao listar." }, 500),
       }),
     );
-    render(<DashboardPage vehicle={vehicle} />);
+    renderDashboard();
 
     // Espera as estatísticas chegarem (prova que o setStatsError(null) já rodou).
     await screen.findByText(/pelo menos dois abastecimentos/);
@@ -134,7 +150,7 @@ describe("DashboardPage", () => {
       fuelType: "ETHANOL", station: null, fullTank: true, pricePerLiter: 6,
     };
     stubFetchByRoute(routes({ "GET /api/vehicles/1/refuelings": [refueling] }));
-    render(<DashboardPage vehicle={vehicle} />);
+    renderDashboard();
 
     // Escolher "Editar" na tabela troca o título do mesmo formulário, que já vem preenchido;
     // "Cancelar" só existe nesse modo e devolve o formulário ao estado de novo lançamento.
