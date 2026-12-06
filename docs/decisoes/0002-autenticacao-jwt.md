@@ -64,3 +64,11 @@ Conceitos usados aqui, em uma frase cada:
 - O limitador em memória não funciona bem com várias instâncias do servidor; nesse cenário
   seria preciso Redis ou o banco.
 - Senha limitada a 72 caracteres, porque o BCrypt só considera os primeiros 72 bytes.
+- **Limitação consciente: o cadastro revela se um e-mail já existe.** O item 5 acima vale
+  para o LOGIN, mas o cadastro responde 409 "E-mail já cadastrado" quando o e-mail já está em
+  uso; quem tentar cadastrar e-mails em série descobre quem usa o app. É uma troca comum em apps
+  pequenos: a mensagem clara ajuda quem esqueceu que já tinha conta, e a lista de usuários de um
+  app pessoal tem pouco valor para um atacante. Mitigações futuras, se o app crescer: limite de
+  taxa também no cadastro (o Nginx já limita `/api/auth/` por IP) e/ou confirmação por e-mail
+  (o cadastro sempre responde "enviamos um link" e quem já tem conta recebe outro aviso).
+  Nenhum comportamento foi alterado por esta nota.

@@ -110,7 +110,7 @@ docker compose -f docker-compose.prod.yml logs --tail=100
 > Em 5 dez 2026 a publicação foi adiada: o crédito do Azure for Students não pôde ser ativado. Os passos
 > abaixo servem para qualquer VM Linux com Docker (troque só a parte de criar a VM e abrir as portas).
 
-Nada desta seção foi feito. A escolha está em `docs/decisoes/0006-publicacao-azure.md` e **depende
+Nada desta seção foi feito. A escolha está em `docs/decisoes/0007-publicacao-azure.md` e **depende
 de o dono confirmar o crédito atual e o custo** antes de criar qualquer recurso.
 
 1. Confirmar em education.github.com/pack o crédito do Azure vigente e as regras dele.
@@ -120,4 +120,4 @@ de o dono confirmar o crédito atual e o custo** antes de criar qualquer recurso
 5. Gerar o `.env` (passo 1), com `CORS_ORIGIN` igual ao endereço público da VM.
 6. Subir o compose (passo 2) e agendar o backup no cron (passo 4).
 7. Verificar na URL pública: cadastro, login, carro, abastecimento e gráficos.
-8. Registrar o resultado real aqui e atualizar o status da decisão 0006.
+8. Registrar o resultado real aqui e atualizar o status da decisão 0007.

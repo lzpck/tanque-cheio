@@ -1,4 +1,4 @@
-# 0006. Publicação: uma VM com Docker Compose (proposta)
+# 0007. Publicação: uma VM com Docker Compose (proposta)
 
 Status: **proposta; publicação adiada (5 dez 2026): o dono não conseguiu ativar o crédito do Azure for
 Students (erro de ativação), então nenhuma VM foi criada.** A escolha técnica (uma VM com Docker
@@ -15,7 +15,8 @@ Restrições do projeto: tudo em Docker para não depender de um provedor; URL p
 (sem domínio próprio); poucos usuários; o dono quer entender cada peça.
 
 Nota de numeração: o plano chamava este arquivo de 0004, mas esse número já é a decisão da porta
-5433; por isso este é o 0006.
+5433; depois ele virou 0006, mas esse número também ficou com a decisão da identidade visual
+(`0006-identidade-visual-logo.md`, do dono); por isso este é o 0007.
 
 ## Escolha (proposta)
 
