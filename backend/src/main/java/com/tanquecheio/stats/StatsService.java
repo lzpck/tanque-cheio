@@ -110,7 +110,13 @@ public class StatsService {
         // TreeMap mantém as chaves ordenadas (YearMonth é comparável), então o resultado já sai
         // em ordem cronológica. Só existem meses que têm registros: não preenchemos com zero.
         Map<YearMonth, BigDecimal> totals = new TreeMap<>();
-        for (RefuelingData r : refuelingsInPeriod(vehicleId, userId, months)) {
+        // O corte do filtro é por DIA ("hoje menos N meses"), mas aqui os valores são somados por
+        // MÊS. Se usássemos o corte cru, o primeiro mês do gráfico só teria os abastecimentos a
+        // partir do dia de corte e pareceria artificialmente barato (gasto pela metade).
+        // Por isso começamos no dia 1 do mês da data de corte: o primeiro mês sai COMPLETO.
+        LocalDate cutoff = cutoff(months);
+        LocalDate firstDay = cutoff == null ? null : cutoff.withDayOfMonth(1);
+        for (RefuelingData r : refuelingsFrom(vehicleId, userId, firstDay)) {
             totals.merge(YearMonth.from(r.date()), r.totalPrice(), BigDecimal::add);
         }
         return totals.entrySet().stream()
@@ -159,7 +165,11 @@ public class StatsService {
 
     /** Abastecimentos (parciais incluídos) do período, para os gráficos que não dependem de ciclo. */
     private List<RefuelingData> refuelingsInPeriod(Long vehicleId, Long userId, Integer months) {
-        LocalDate cutoff = cutoff(months);
+        return refuelingsFrom(vehicleId, userId, cutoff(months));
+    }
+
+    /** Abastecimentos do carro a partir de uma data (inclusive); {@code null} = todos. */
+    private List<RefuelingData> refuelingsFrom(Long vehicleId, Long userId, LocalDate cutoff) {
         vehicleService.getOwned(vehicleId, userId);
         return refuelingService.listForVehicle(vehicleId).stream()
                 .filter(r -> cutoff == null || !r.date().isBefore(cutoff))

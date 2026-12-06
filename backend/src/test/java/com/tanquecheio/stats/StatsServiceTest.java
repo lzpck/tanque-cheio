@@ -209,6 +209,24 @@ class StatsServiceTest {
     }
 
     @Test
+    void monthlySpendWithMonthsFilterStartsAtTheFirstDayOfTheCutoffMonth() {
+        // "Hoje" = 15/06/2026; months=3 -> corte por dia em 15/03/2026, mas o gasto mensal soma
+        // por MES: o primeiro mes precisa vir inteiro (a partir de 01/03), senao pareceria barato.
+        withRefuelings(
+                full(1, "2026-02-27", 1000, "40.0", "200.00"),  // fevereiro: antes do mes de corte, fora
+                full(2, "2026-03-02", 1400, "40.0", "100.00"),  // marco, ANTES do dia 15: tem que entrar
+                full(3, "2026-03-20", 1800, "40.0", "150.00"),  // marco, depois do dia 15
+                full(4, "2026-05-05", 2200, "20.0", "140.00"));
+
+        assertThat(service.monthlySpend(VEHICLE, USER, 3)).containsExactly(
+                new MonthlySpend("2026-03", bd("250.00")),   // 100 + 150, e nao so 150
+                new MonthlySpend("2026-05", bd("140.00")));
+        // Os outros graficos continuam cortando pelo DIA (o registro de 02/03 fica de fora).
+        assertThat(service.pricePerLiter(VEHICLE, USER, 3)).extracting(PricePoint::date)
+                .containsExactly(LocalDate.parse("2026-03-20"), LocalDate.parse("2026-05-05"));
+    }
+
+    @Test
     void monthlySpendIncludesPartials() {
         withRefuelings(
                 full(1, "2026-01-05", 1000, "40.0", "240.00"),
