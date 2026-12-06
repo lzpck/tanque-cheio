@@ -49,4 +49,54 @@ describe("RegisterPage", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("E-mail já cadastrado.");
   });
+
+  it("requiresPasswordOfEightCharactersWithMessageInPortuguese", async () => {
+    renderRegister();
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("Nome"), "Ana");
+    await user.type(screen.getByLabelText("E-mail"), "ana@example.com");
+    await user.type(screen.getByLabelText("Senha"), "curta");
+    await user.click(screen.getByRole("button", { name: "Cadastrar" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("pelo menos 8 caracteres");
+    expect(screen.getByLabelText("Senha")).toHaveFocus();
+  });
+
+  it("focusesNameFieldOnOpen", () => {
+    renderRegister();
+    expect(screen.getByLabelText("Nome")).toHaveFocus();
+  });
+
+  it("explainsMissingNameAndEmailInPortuguese", async () => {
+    renderRegister();
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole("button", { name: "Cadastrar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Informe seu nome.");
+    expect(screen.getByLabelText("Nome")).toHaveFocus();
+
+    await user.type(screen.getByLabelText("Nome"), "Ana");
+    await user.click(screen.getByRole("button", { name: "Cadastrar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Informe seu e-mail.");
+    expect(screen.getByLabelText("E-mail")).toHaveFocus();
+    // Só o campo culpado é marcado como inválido.
+    expect(screen.getByLabelText("Nome")).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("sendsTrimmedNameAndEmailButPasswordUntouched", async () => {
+    const fetchMock = stubFetch(
+      () => jsonResponse({ id: 1, name: "Ana", email: "ana@example.com" }, 201),
+      () => jsonResponse({ token: "tk" }),
+    );
+    renderRegister();
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("Nome"), " Ana ");
+    await user.type(screen.getByLabelText("E-mail"), " ana@example.com ");
+    await user.type(screen.getByLabelText(/Senha/), " senha longa ok ");
+    await user.click(screen.getByRole("button", { name: "Cadastrar" }));
+    await screen.findByText("Página inicial");
+
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body).toEqual({ name: "Ana", email: "ana@example.com", password: " senha longa ok " });
+  });
 });

@@ -127,19 +127,6 @@ a:hover {
   padding: 8px 20px;
 }
 
-.plate__brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-/* A gota herda a cor do texto da faixa (currentColor), então muda junto com ela. */
-.plate__mark {
-  width: 1.5rem;
-  height: 1.5rem;
-  flex: none;
-}
-
 /* A marca do app, em letra de placa: condensada, em caixa alta e bem espaçada. */
 .plate__wordmark {
   font: 700 1.375rem/1 var(--font-display);
@@ -166,17 +153,128 @@ a:hover {
 
 /* ---------- Telas de entrada (login e cadastro) ---------- */
 
+/* A tela tem duas metades. No celular (padrão) tudo empilha numa coluna: marca, formulário,
+   exemplo. Do 60rem para cima viram duas colunas: a azul (marca em cima,
+   exemplo embaixo) à esquerda e a placa à direita, ocupando a altura toda. Cada filho da grade ganha um
+   "nome de área" para eu poder reordenar sem mexer no HTML (a ordem do HTML é a do celular
+   e a que leitor de tela lê). */
 .auth {
   /* dvh = altura que o celular realmente mostra (sem a barra do navegador); vh é o plano B. */
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "brand"
+    "main"
+    "sample";
+  grid-template-rows: auto 1fr auto;
+}
+
+/* A seleção de texto global é azul de faixa; sobre o azul profundo ela sumiria. Aqui a
+   seleção inverte: fundo branco, texto no azul profundo. */
+.auth__brand ::selection,
+.auth__sample ::selection {
+  background: var(--plate-white);
+  color: var(--plate-blue-deep);
+}
+
+/* A metade azul é "drenched": a superfície inteira é a cor, chapada (nada de degradê). */
+.auth__brand,
+.auth__sample {
+  background: var(--plate-blue-deep);
+  color: var(--plate-white);
+}
+
+.auth__brand {
+  grid-area: brand;
+  padding: 24px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* A logo oficial (proporção 1084 x 208). 15rem = 240px, bem acima do mínimo de 120px do guia. */
+.auth__logo {
+  display: block;
+  width: min(15rem, 100%);
+  height: auto;
+}
+
+.auth__pitch {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+}
+/* Cada frase em sua linha: a pausa do ponto vira quebra de linha, e não corte no meio. */
+.auth__pitch span {
+  display: block;
+  text-wrap: balance; /* evita "RENDE." sozinha na última linha */
+}
+
+.auth__main {
+  grid-area: main;
+  display: grid;
   place-items: center;
-  padding: 24px 16px;
+  padding: 28px 16px 36px;
 }
 
 .auth__plate {
   width: min(100%, 28rem);
+}
+
+.auth__sample {
+  grid-area: sample;
+  padding: 8px 16px 32px;
+}
+
+/* A leitura de exemplo é a mesma peça das telas internas (.reading). Aqui só limitamos a
+   largura e aumentamos o número: ela é o objeto que só este app tem. Como a borda escura da
+   placa some sobre o azul profundo, o corpo branco é que recorta a forma. */
+.auth__reading {
+  width: min(100%, 22rem);
+  /* A leitura vive dentro da metade azul, que define texto branco: aqui o corpo é branco,
+     então a tinta volta a ser escura (senão o número ficaria branco sobre branco). */
+  color: var(--ink);
+}
+.auth__reading .reading__value {
+  font-size: 4.5rem;
+}
+
+.auth__sample-note {
+  margin: 14px 0 0;
+  max-width: 34ch;
+  /* Tom azulado em vez de cinza: o texto secundário herda o matiz da superfície. */
+  color: var(--plate-blue-tint);
+}
+
+@media (min-width: 60rem) {
+  .auth {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-areas:
+      "brand main"
+      "sample main";
+    grid-template-rows: 1fr auto;
+  }
+  .auth__brand {
+    padding: 56px clamp(40px, 6vw, 88px) 32px;
+    justify-content: space-between;
+    gap: 40px;
+  }
+  .auth__logo {
+    width: min(20rem, 100%);
+  }
+  .auth__pitch {
+    font-size: clamp(2rem, 3.2vw, 3rem);
+    line-height: 1;
+  }
+  .auth__sample {
+    padding: 0 clamp(40px, 6vw, 88px) 56px;
+  }
+  .auth__main {
+    padding: 48px 32px;
+  }
 }
 
 .auth__body {
@@ -225,6 +323,33 @@ a:hover {
   border-color: var(--danger-ink);
 }
 
+/* Caixa do campo de senha: o botão "Mostrar" fica por cima, no canto direito do campo. */
+.field__control {
+  position: relative;
+}
+.field__control input {
+  padding-right: 5.5rem;
+}
+.field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  height: 2.25rem;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--plate-blue);
+  font: 600 0.9375rem var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.field__toggle:hover {
+  color: var(--plate-blue-deep);
+}
+
 .field__hint {
   display: block;
   margin: 6px 0 0;
@@ -266,6 +391,22 @@ a:hover {
 
 .auth__switch {
   margin: 22px 0 0;
+  color: var(--ink-soft);
+}
+/* O alerta fica DEPOIS do botão: quando o erro aparece, nada que a pessoa está usando
+   (campos, botão) muda de lugar. Por isso a margem é em cima, e não embaixo. */
+.auth .alert {
+  margin: 14px 0 0;
+}
+/* O link de troca é o único alvo de toque pequeno da tela: o padding dá ~44px de altura. */
+.auth__switch a {
+  display: inline-block;
+  padding: 10px 2px;
+  margin: -10px 0;
+}
+.auth__hint {
+  margin: 10px 0 0;
+  font-size: 0.875rem;
   color: var(--ink-soft);
 }
 

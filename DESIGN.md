@@ -193,11 +193,11 @@ components:
 
 **Creative North Star: "A Placa Mercosul"**
 
-O app é o carro do usuário. A tela de entrada é uma placa de veículo brasileira: faixa azul no topo com a marca (uma gota de combustível em traço único) e o nome do produto em letras espaçadas, a legenda "km/l" no canto, painel branco de borda escura, título em letra condensada de caixa alta. O mundo foi sorteado e mantido pelo dono. As telas internas herdam o mundo na ordem "Registro primeiro": a faixa superior azul faz as vezes da faixa da placa, a placa do carro identifica o veículo (nome, placa, ano e tanque), o formulário de abastecimento vem logo abaixo, e só depois aparecem o consumo, a tabela e os demais gráficos. A assinatura das telas internas é o consumo do último ciclo escrito como caracteres de placa (`.reading`).
+O app é o carro do usuário. A tela de entrada é uma placa de veículo brasileira: faixa azul no topo com o rótulo da tela ("Acesso" ou "Cadastro") em letras espaçadas, a legenda "km/l" no canto, painel branco de borda escura, título em letra condensada de caixa alta. O mundo foi sorteado e mantido pelo dono. As telas internas herdam o mundo na ordem "Registro primeiro": a faixa superior azul faz as vezes da faixa da placa, a placa do carro identifica o veículo (nome, placa, ano e tanque), o formulário de abastecimento vem logo abaixo, e só depois aparecem o consumo, a tabela e os demais gráficos. A assinatura das telas internas é o consumo do último ciclo escrito como caracteres de placa (`.reading`).
 
 A superfície é de ferramenta, no modo Operate: o dono registra abastecimentos depois de abastecer, sobretudo no computador; o celular só precisa ser utilizável. Por isso o sistema é chapado e legível. Cores sólidas, sem degradê, bordas escuras e grossas, um único momento de movimento. A profundidade vem da borda e de uma sombra suave, não de camadas de vidro ou brilho. Em vez de uma fileira de cartões "número grande, rótulo pequeno", há um único número em destaque e as médias em lista de definição com divisória.
 
-A placa é uma peça genérica e reutilizável (faixa, marca, legenda, caracteres). A moldura das telas de entrada (centralização, largura, respiros) é uma camada específica por cima dela e não deve ser copiada para outras telas. O painel (`.panel`) é o contêiner das telas internas: mesma borda de 3px e canto de 12px da placa, sem faixa azul.
+A placa é uma peça genérica e reutilizável (faixa, rótulo, legenda, caracteres). A marca do produto é a logo marcador-C (`docs/logo/`), que mora na metade azul das telas de entrada e não dentro da placa. A moldura das telas de entrada (centralização, largura, respiros) é uma camada específica por cima dela e não deve ser copiada para outras telas. O painel (`.panel`) é o contêiner das telas internas: mesma borda de 3px e canto de 12px da placa, sem faixa azul.
 
 **Key Characteristics:**
 - Azul de faixa, branco de placa e tinta quase preta sobre cinza claro, tudo chapado.
@@ -234,7 +234,7 @@ Paleta de placa: um azul institucional, o branco da chapa, tinta quase preta e u
 - **Vermelho de Erro** (`danger-ink`) e **Tom de Erro** (`danger-tint`): texto e borda do alerta, borda do campo inválido, fundo do alerta, fundo da linha em confirmação de exclusão e botão "Confirmar exclusão".
 
 ### Named Rules
-**The Reserved Amber Rule.** O âmbar significa uma coisa só: consumo fora da faixa configurada pelo usuário. Não decora, não destaca botão, não é cor de série de gráfico; só marca um ponto. O estado nunca depende só da cor: o ponto é maior e tem contorno escuro, e o mesmo aviso aparece em texto. Texto em âmbar é `amber-ink`, nunca o âmbar puro sobre branco, e sobre `amber-tint` só em tamanho grande e peso 700.
+**The Reserved Amber Rule.** O âmbar significa uma coisa só: consumo fora da faixa configurada pelo usuário. Não decora, não destaca botão, não é cor de série de gráfico; só marca um ponto. O estado nunca depende só da cor: o ponto é maior e tem contorno escuro, e o mesmo aviso aparece em texto. Texto em âmbar é `amber-ink`, nunca o âmbar puro sobre branco, e sobre `amber-tint` só em tamanho grande e peso 700. Única exceção: o ponteiro âmbar da logo, que é parte da marca (o guia da logo reserva o âmbar ao ponteiro) e nunca se repete como decoração.
 
 **The Flat Fill Rule.** Toda cor é chapada. Nenhum degradê, nenhum fundo translúcido.
 
@@ -268,7 +268,7 @@ Paleta de placa: um azul institucional, o branco da chapa, tinta quase preta e u
 
 ## Layout
 
-Telas de entrada: uma coluna, a placa centralizada na viewport (`display: grid; place-items: center`), altura mínima de 100dvh (100vh como reserva) e margem de 24px por 16px. A placa tem largura de 28rem, limitada a 100% da viewport. Ritmo interno em passos de 6px (rótulo para campo e dica), 18px (entre campos), 22px (título para campos e link de troca) e corpo da placa com 28px por 32px (26px embaixo).
+Telas de entrada: duas metades. Do 60rem para cima, duas colunas (1.05fr azul profundo, 1fr cinza), altura mínima de 100dvh; abaixo disso, uma coluna na ordem marca, formulário, exemplo (a ordem do HTML, que é também a de leitura). A metade azul (`plate-blue-deep`, chapada, com a logo "sobre escuro" a 20rem no desktop e 15rem no celular, a promessa em Barlow Condensed 700 (1.75rem no celular, 2 a 3rem no desktop) em duas frases, uma por linha, e a leitura de exemplo no pé) tem padding lateral de 40 a 88px. A metade clara centraliza a placa (28rem, limitada a 100%). Ritmo interno da placa em passos de 6px (rótulo para campo e dica), 18px (entre campos), 22px (título para campos e link de troca) e corpo com 28px por 32px (26px embaixo). O alerta de erro vem depois do botão, para campos e botão não saltarem.
 
 Telas internas: a faixa superior ocupa a largura toda, com o conteúdo numa coluna de até 80rem com 16px de margem lateral. A coluna da página (`.page`) é uma grade de uma coluna com 24px entre blocos e 24px acima e 56px abaixo; as telas de configurações e de cadastro do carro usam uma coluna estreita de 36rem. A placa do carro tem até 38rem. Os painéis têm 22px por 24px de padding (24px embaixo). A ordem do painel é fixa e segue o uso: placa do carro, painel "Novo abastecimento" (formulário sempre visível), consumo, "Abastecimentos" (tabela), "Custos e comparações" (grade de gráficos).
 
@@ -293,13 +293,19 @@ Cantos médios na placa, no painel e na leitura (12px) e pequenos nos elementos 
 ## Components
 
 ### Placa (componente de assinatura)
-Painel branco de borda escura com faixa azul no topo. Na faixa, a marca à esquerda e a legenda "km/l" à direita (`justify-content: space-between`, 8px por 20px de padding). A marca (`.plate__brand`, espaçamento de 10px) é a gota de combustível em SVG (`.plate__mark`, 1.5rem, traço único de 2px em `currentColor`, sem preenchimento, `aria-hidden`) seguida do nome do produto; a gota herda a cor do texto da faixa. É a marca do produto, não um ícone de uso geral: nas telas internas ela não aparece. O corpo carrega o título em caracteres de placa. É a moldura das telas de entrada e a base da placa do carro e da leitura. Ao abrir a tela, a placa de entrada e a placa do carro "assentam": sobem 8px em 420ms com curva `cubic-bezier(0.16, 1, 0.3, 1)`; o conteúdo já está visível e a animação só roda quando o usuário não pede menos movimento. A leitura não anima.
+Painel branco de borda escura com faixa azul no topo. Na faixa, a marca à esquerda e a legenda "km/l" à direita (`justify-content: space-between`, 8px por 20px de padding). Na entrada o rótulo da faixa diz o que a tela é ("Acesso", "Cadastro") e é `aria-hidden`, porque o `h1` logo abaixo já diz isso; a marca do produto fica na metade azul, não na faixa. É a moldura das telas de entrada e a base da placa do carro e da leitura. Ao abrir a tela, a placa de entrada e a placa do carro "assentam": sobem 8px em 420ms com curva `cubic-bezier(0.16, 1, 0.3, 1)`; o conteúdo já está visível e a animação só roda quando o usuário não pede menos movimento. A leitura não anima.
+
+### Leitura de exemplo (telas de entrada)
+A mesma peça `.reading` das telas internas, na metade azul: faixa com "Último ciclo" e a legenda "Exemplo", corpo branco com "11,8 km/l" (4.5rem, tinta escura, porque o corpo é branco dentro da metade azul que define texto branco) e uma nota abaixo em `plate-blue-tint` dizendo que o número é de exemplo e que o consumo real é calculado entre dois tanques cheios. É o objeto que só este app tem na tela de entrada; o número é inventado e rotulado como tal, nunca apresentado como dado de alguém.
+
+### Campo de senha
+Campo comum com o botão "Mostrar/Ocultar" dentro do canto direito (texto Barlow 600, 0.9375rem, `plate-blue`, sublinhado, altura 2.25rem; o nome acessível muda para "Mostrar senha"/"Ocultar senha"). O campo ganha padding direito de 5.5rem.
 
 ### Faixa superior
 Faixa azul de largura total no topo das telas internas, a faixa da placa estendida. À esquerda, a marca só em texto (Barlow Condensed 700, 1.375rem, 0.2em, caixa alta, link para o painel, sem a gota); à direita, "Configurações" (link) e "Sair" (botão), os dois com a mesma cara: Barlow 600, 1rem, branco, sublinhado de 1px com deslocamento de 4px (2px no hover). O foco é um contorno branco de 3px, porque o azul sumiria sobre a faixa. No celular a marca cai para 1.125rem.
 
 ### Placa do carro
-Reutiliza a placa para identificar o veículo (não é seletor: há um carro só). Na faixa, à esquerda, ano e capacidade do tanque (Barlow 600, 0.9375rem) e, à direita, a legenda "km/l". No corpo, o nome do carro como `h1` (2rem) e a placa do veículo (2.25rem), ambos em caracteres de placa, na mesma linha e alinhados pela linha de base, com quebra quando falta largura. Largura até 38rem. Sem a gota. Mantém a sombra de assentamento e a animação.
+Reutiliza a placa para identificar o veículo (não é seletor: há um carro só). Na faixa, à esquerda, ano e capacidade do tanque (Barlow 600, 0.9375rem) e, à direita, a legenda "km/l". No corpo, o nome do carro como `h1` (2rem) e a placa do veículo (2.25rem), ambos em caracteres de placa, na mesma linha e alinhados pela linha de base, com quebra quando falta largura. Largura até 38rem. Mantém a sombra de assentamento e a animação.
 
 ### Painel
 Contêiner branco de borda escura de 3px e cantos de 12px, 22px por 24px de padding, sem sombra. O cabeçalho (`.panel__head`) leva o título (`h2` em letra de placa) e, à direita, um controle opcional (o seletor de período), alinhados pela linha de base e com quebra. Cada bloco da tela é um painel; painéis não se aninham: o estado vazio (`.empty`) é texto simples dentro do painel, em `ink` e no máximo 65ch, e o carregamento (`.loading`) é texto em `ink-soft`, peso 600.
@@ -357,7 +363,7 @@ Azul de Faixa, peso 600, sublinhado com deslocamento de 3px; hover para Azul de 
 - **Do** compor marca, títulos, botões e números de dados em Barlow Condensed 700 caixa alta; rótulos e texto em Barlow.
 - **Do** manter foco visível (contorno azul de 3px, branco sobre a faixa azul) em todo elemento interativo e rótulo em todo campo.
 - **Do** reservar o âmbar ao estado "fora da faixa": ponto do gráfico, leitura em alerta, chip e etiqueta da tabela, com texto em `amber-ink` (sobre `amber-tint`, só em 1.25rem ou mais e peso 700); mostrar erro com `danger-ink` sobre `danger-tint`.
-- **Do** reutilizar `.plate` para identificar o carro e para a leitura do consumo, mantendo a gota só na marca da faixa de entrada.
+- **Do** reutilizar `.plate` para identificar o carro e para a leitura do consumo; a marca do produto (logo marcador-C) fica fora da placa, na metade azul das telas de entrada.
 - **Do** dar a todo gráfico um resumo e uma lista de valores em texto, e a todo estado vazio uma frase que ensina como começar.
 - **Do** manter um único momento de movimento por tela e respeitar `prefers-reduced-motion`.
 
@@ -366,6 +372,6 @@ Azul de Faixa, peso 600, sublinhado com deslocamento de 3px; hover para Azul de 
 - **Don't** usar o âmbar como cor decorativa, de botão ou de série de gráfico.
 - **Don't** colocar o âmbar puro como texto sobre branco, nem `amber-ink` sobre `amber-tint` abaixo de 1.25rem em peso 700: o contraste não sustenta a leitura.
 - **Don't** repetir o gabarito "número grande com rótulo pequeno" em vários cartões do painel; as médias ficam em lista de definição.
-- **Don't** reusar a gota como ícone decorativo em botões, cartões, títulos ou na faixa superior.
+- **Don't** redesenhar, recolorir ou repetir a logo como decoração: use só os SVGs de `docs/logo/`, a versão "sobre escuro" sobre azul, e o âmbar só no ponteiro.
 - **Don't** aninhar caixas dentro de painéis (o vazio é texto, não uma caixa); a leitura é a única placa dentro de um painel.
 - **Don't** usar barras coloridas de um lado só em alertas; use borda inteira.

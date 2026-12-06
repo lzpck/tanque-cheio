@@ -13,11 +13,11 @@ Mundo escolhido pelo dono: Placa Mercosul (sorteada, mantida).
 
 ## Direction contract
 
-THESIS: O app é o seu carro: a tela de entrada é uma placa Mercosul (faixa azul, painel branco de borda escura, letras condensadas), e recusa o cartão genérico centralizado com ícone.
-OWN-WORLD: Azul de faixa #1f3c88, branco de placa, tinta quase preta, fundo cinza claro #eef0f4; Barlow Condensed 700 em caixa alta para títulos, Barlow para rótulos e texto; âmbar #e5a100 reservado para "fora da faixa" (Tarefa 9); cores chapadas, sem degradê.
-STORY: O visitante entende que é o Tanque Cheio pela faixa azul, entra ou cria conta, e vê o erro da API em um alerta de borda inteira.
-FIRST VIEWPORT: Placa de 26rem centralizada no cinza; faixa azul com "TANQUE CHEIO" em letras espaçadas no topo, título grande em caixa alta, campos de borda escura de 3rem, botão azul de largura total, link para a outra tela abaixo.
-FORM: assigned (placa Mercosul), seed: seed:a3c79988300b9519
+THESIS: A tela de entrada mostra o produto, não só o descreve: metade azul com a logo marcador-C, a promessa em duas frases e UMA leitura de consumo de exemplo (a assinatura do app); metade clara com a placa do formulário. Recusa o cartão solitário e o split-screen de SaaS com lista de benefícios.
+OWN-WORLD: Metade esquerda drenched em azul profundo #162b63 com a logo "sobre escuro" (ponteiro âmbar é parte da logo, único âmbar da tela); leitura de exemplo = a mesma peça .reading das telas internas, rotulada "Exemplo", número fictício; texto secundário em plate-blue-tint; direita em cinza #eef0f4 com a placa Mercosul (borda 3px) cuja faixa diz "Acesso"/"Cadastro". Barlow Condensed 700 caixa alta, tudo chapado.
+STORY: O visitante lê a promessa, vê como o consumo aparece, e entra (cursor já no e-mail) ou cria conta. Só afirmamos o que o app faz (PRODUCT.md); o número é de exemplo e diz isso.
+FIRST VIEWPORT: Desktop (>=60rem): azul 1.05fr / clara 1fr. Logo no topo-esquerda (20rem), promessa de 2-3rem em duas linhas-frase e a leitura de exemplo (22rem) no pé; placa centralizada na direita. Celular: logo e promessa, placa logo em seguida, leitura no fim. Erro aparece depois do botão.
+FORM: assigned (placa Mercosul) + extensão de marca, seed: seed:a3c79988300b9519
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Decisões em aberto

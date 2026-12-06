@@ -35,7 +35,7 @@ Cadastro e login com e-mail e senha (JWT de 1 hora, guardado no `localStorage`).
 
 ## Brand Commitments
 
-Nome do produto: "Tanque Cheio". Sem logo, cores ou tom de voz obrigatórios.
+Nome do produto: "Tanque Cheio". Logo oficial: marcador-C com ponteiro âmbar (kit em `docs/logo/`, regras de uso em `docs/logo/DIRETRIZES.md`). Cores da marca: azul placa #1F3C88, azul profundo #162B63 e âmbar #E5A100 (só no ponteiro). Sem tom de voz obrigatório.
 
 ## Evidence on Hand
 
