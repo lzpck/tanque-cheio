@@ -123,7 +123,7 @@ class ProductionSecretsValidatorTest {
                         "spring.datasource.password=tanquecheio")
                 .run(context -> {
                     assertThat(context).hasFailed();
-                    assertThat(context.getStartupFailure()).rootCause()
+                    assertThat(context.getStartupFailure())
                             .hasMessageContaining("se recusa a iniciar em produção");
                 });
     }

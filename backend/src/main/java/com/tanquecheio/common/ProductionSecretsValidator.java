@@ -4,8 +4,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.context.EnvironmentAware;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
@@ -30,7 +33,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @Profile("prod")
-public class ProductionSecretsValidator {
+public class ProductionSecretsValidator implements BeanFactoryPostProcessor, EnvironmentAware {
 
     /** Cópia do padrão de desenvolvimento do application.yml (um teste garante que continuam iguais). */
     static final String DEV_JWT_SECRET = "dev-only-secret-do-not-use-in-production-0123456789";
@@ -44,13 +47,28 @@ public class ProductionSecretsValidator {
     /** HS256 exige chave de pelo menos 256 bits = 32 bytes. */
     private static final int MIN_JWT_SECRET_BYTES = 32;
 
-    // O Spring entrega os valores já resolvidos (variáveis de ambiente incluídas). O ":" final
-    // dá um padrão vazio, para uma propriedade ausente virar "" e ser recusada por nós, com
-    // mensagem clara, em vez de um erro genérico do Spring.
-    public ProductionSecretsValidator(
-            @Value("${app.jwt.secret:}") String jwtSecret,
-            @Value("${spring.datasource.password:}") String dbPassword) {
-        validate(jwtSecret, dbPassword);
+    private Environment environment;
+
+    @Override
+    public void setEnvironment(Environment environment) {
+        this.environment = environment;
+    }
+
+    /**
+     * Roda ANTES de o Spring criar qualquer bean (inclusive o banco e o Flyway). É isso que
+     * garante "falhar rápido": se a validação fosse um bean comum, o Spring poderia conectar ao
+     * banco e até rodar migrations antes de chegar nela, e a falha apareceria como um erro de
+     * senha do banco em vez de nossa mensagem clara. BeanFactoryPostProcessor = "gancho" que o
+     * Spring chama depois de ler as definições dos beans e antes de instanciá-los.
+     *
+     * O Environment já tem os valores resolvidos (variáveis de ambiente incluídas). O segundo
+     * argumento de getProperty é o padrão "vazio" para uma propriedade ausente: ela vira "" e é
+     * recusada por nós, com mensagem clara, em vez de um erro genérico do Spring.
+     */
+    @Override
+    public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) {
+        validate(environment.getProperty("app.jwt.secret", ""),
+                environment.getProperty("spring.datasource.password", ""));
     }
 
     /**
