@@ -3,6 +3,32 @@
 Como colocar o Tanque Cheio no ar numa máquina com Docker. Os passos de Docker abaixo foram
 testados localmente; a parte da Azure **não foi executada** (veja a última seção).
 
+## BLOQUEIO antes de publicar: HTTPS
+
+**Não publique este app na internet só com HTTP.** Hoje o Nginx escuta apenas a porta 80
+(`frontend/nginx.conf`: `listen 80`), sem criptografia. Em HTTP, a **senha** (no login e no
+cadastro) e o **token de acesso** (em todas as chamadas) viajam em texto puro: quem estiver no
+mesmo Wi-Fi, ou em qualquer ponto do caminho, consegue ler e roubar a conta. Os cuidados de
+segurança do resto do app (BCrypt, JWT, limite de tentativas) não protegem o que passa em claro.
+
+Status: **NÃO implementado.** Nenhum dos passos abaixo foi executado; são a solução proposta.
+
+Solução proposta:
+
+1. Usar um nome DNS gratuito fornecido pelo próprio provedor da VM (por exemplo, o nome
+   `algo.regiao.cloudapp.azure.com` que a Azure permite configurar no IP público). Certificados
+   de Let's Encrypt só são emitidos para nomes, não para IP puro.
+2. Colocar na frente do Nginx um proxy que cuide do certificado sozinho: **Caddy** (obtém e
+   renova o certificado automaticamente, com configuração mínima) **ou** `certbot` com
+   Let's Encrypt (mais manual, mas bastante documentado).
+3. **Abrir também a porta 443** no firewall (grupo de segurança da VM e `ufw`) e redirecionar a
+   80 para a 443.
+4. Ajustar `CORS_ORIGIN` para `https://...` e, no `nginx.conf`, ler o IP real do cliente (hoje o
+   limite de taxa usa `$remote_addr`, que passaria a ser o IP do proxy da frente).
+5. Depois de funcionar, acrescentar o cabeçalho `Strict-Transport-Security` (HSTS).
+
+Detalhes e consequências estão em `docs/decisoes/0007-publicacao-azure.md`.
+
 ## Pré-requisitos
 
 - Uma máquina Linux com Docker e o plugin Docker Compose instalados (`docker compose version`).
@@ -20,8 +46,17 @@ openssl rand -base64 24    # copie o resultado para POSTGRES_PASSWORD
 ```
 
 Edite `.env` e preencha também `CORS_ORIGIN` com o endereço do site, como o navegador o acessa
-(ex.: `http://IP-DA-MAQUINA`). O `.env` nunca vai para o Git. Se faltar alguma variável, o
-compose se recusa a subir e diz qual falta.
+(ex.: `http://IP-DA-MAQUINA`; veja o bloqueio de HTTPS acima). O `.env` nunca vai para o Git.
+Se faltar alguma variável, o compose se recusa a subir e diz qual falta.
+
+**Trava de segurança:** o compose liga o perfil `prod` do Spring (`SPRING_PROFILES_ACTIVE=prod`).
+Nele a API confere, ao iniciar, se `JWT_SECRET` e a senha do banco são valores seguros, e **se
+recusa a subir** se encontrar: valor vazio, o padrão de desenvolvimento do `application.yml`,
+qualquer valor que comece com "troque" (maiúsculas ou minúsculas; é o caso dos placeholders do
+`.env.example`) ou `JWT_SECRET` com menos de 32 bytes. Se você esquecer de trocar uma linha do
+`.env`, o container `tanquecheio-prod-api` encerra com uma mensagem em português dizendo qual
+variável corrigir (veja com `docker compose -f docker-compose.prod.yml logs api`). Isso existe
+porque o repositório é público: um segredo de exemplo seria conhecido por todos.
 
 ## 2. Subir
 
@@ -35,7 +70,8 @@ Se a porta 80 estiver ocupada, defina `WEB_PORT=8088` (por exemplo) no `.env`.
 
 ## 3. Firewall
 
-Deixe abertas apenas a **80** (site) e a **22** (SSH). O banco e a API não publicam portas no
+Deixe abertas apenas a **80** (site) e a **22** (SSH). Quando o HTTPS for implementado
+(bloqueio no topo deste documento), abra também a **443**. O banco e a API não publicam portas no
 host; só o Nginx é alcançável de fora. Na Azure isso é feito no grupo de segurança de rede da VM;
 numa máquina Ubuntu comum, com `ufw`:
 
@@ -74,6 +110,12 @@ com 600 (só o seu usuário lê). O dump contém e-mails e hashes de senha. Conf
   como `... --check > /dev/null`: o aviso de erro vai para stderr e o cron o envia ao `MAILTO`,
   desde que a máquina tenha um serviço de e-mail local configurado (não incluído aqui).
   Sem e-mail, o `--check` na mão é a alternativa simples.
+
+**Limite de tentativas:** o Nginx limita `/api/auth/` (login e cadastro) a 5 requisições por
+segundo por IP, com uma rajada de até 10; acima disso responde 429 ("Muitas tentativas"). Isso
+complementa o freio por e-mail da API (que tem um furo conhecido com requisições simultâneas).
+O limite usa o IP que chega ao Nginx; se um dia houver outro proxy na frente, o `nginx.conf`
+precisa ler o IP real.
 
 ## 5. Atualizar a versão
 
