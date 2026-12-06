@@ -63,7 +63,9 @@ class AuthIT extends AbstractIT {
 
     @Test
     void shortPasswordReturns400() throws Exception {
-        register("Ana", uniqueEmail(), "1234567").andExpect(status().isBadRequest());
+        register("Ana", uniqueEmail(), "1234567").andExpect(status().isBadRequest())
+                // Mensagem própria em português, sem prefixo com o nome do campo em inglês.
+                .andExpect(jsonPath("$.error").value("A senha deve ter pelo menos 8 caracteres"));
     }
 
     @Test
@@ -82,7 +84,14 @@ class AuthIT extends AbstractIT {
 
     @Test
     void invalidEmailReturns400() throws Exception {
-        register("Ana", "isto-nao-e-email", "senha-forte-123").andExpect(status().isBadRequest());
+        register("Ana", "isto-nao-e-email", "senha-forte-123").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Informe um e-mail válido"));
+    }
+
+    @Test
+    void blankNameReturnsPortugueseMessage() throws Exception {
+        register("   ", uniqueEmail(), "senha-forte-123").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("O nome é obrigatório"));
     }
 
     @Test

@@ -16,10 +16,15 @@ import java.math.BigDecimal;
  * ou userId. As anotações são validadas antes do nosso código rodar (falhou = 400).
  */
 public record VehicleRequest(
-        @NotBlank @Size(max = 100) String name,
-        @Size(max = 10) String plate,
+        @NotBlank(message = "O nome do carro é obrigatório")
+        @Size(max = 100, message = "O nome do carro deve ter no máximo 100 caracteres")
+        String name,
+        @Size(max = 10, message = "A placa deve ter no máximo 10 caracteres")
+        String plate,
         // Faixa simples e fixa (não "ano atual + 1") para não depender do relógio.
-        @Min(1900) @Max(2100) Integer year,
+        @Min(value = 1900, message = "O ano deve ser de 1900 ou mais")
+        @Max(value = 2100, message = "O ano deve ser de 2100 ou menos")
+        Integer year,
         // O banco guarda NUMERIC(6,2): 4 dígitos inteiros e 2 casas. @Digits recusa 3+ casas
         // (senão o banco arredondaria em silêncio) e o mínimo 0.01 evita que 0.001 vire 0.00
         // no banco e estoure o CHECK > 0 com erro 500.
