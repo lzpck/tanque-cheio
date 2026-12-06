@@ -86,7 +86,7 @@ export default function RefuelingTable({ refuelings, outOfRangeDates, onEdit, on
                   {r.fullTank && outOfRangeDates?.has(r.date) && <>{" "}<span className="tag tag--warn">fora da faixa</span></>}
                 </td>
                 <td role="cell" className="num" data-label="Km">{r.odometerKm}</td>
-                <td role="cell" className="num" data-label="Litros">{formatNumber(r.liters, 2)}</td>
+                <td role="cell" className="num" data-label="Litros">{formatNumber(r.liters, 3)}</td>
                 <td role="cell" className="num" data-label="Valor total">{formatMoney(r.totalPrice)}</td>
                 <td role="cell" className="num" data-label="Preço por litro">{formatMoney(r.pricePerLiter)}</td>
                 <td role="cell" data-label="Combustível">{fuelLabel(r.fuelType)}</td>

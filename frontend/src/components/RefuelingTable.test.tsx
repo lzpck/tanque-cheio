@@ -10,6 +10,14 @@ const refueling: Refueling = {
 };
 
 describe("RefuelingTable", () => {
+  it("showsLitersWithThreeDecimals", () => {
+    // A spec do abastecimento guarda litros com 3 casas (NUMERIC(8,3)): a bomba mostra 3.
+    render(<RefuelingTable refuelings={[{ ...refueling, liters: 38.456 }, { ...refueling, id: 6, liters: 40 }]}
+      onEdit={vi.fn()} onDelete={vi.fn()} />);
+    expect(screen.getByText("38,456")).toBeInTheDocument();
+    expect(screen.getByText("40,000")).toBeInTheDocument();
+  });
+
   it("asksForConfirmationBeforeDeleting", async () => {
     const onDelete = vi.fn().mockResolvedValue(undefined);
     render(<RefuelingTable refuelings={[refueling]} onEdit={vi.fn()} onDelete={onDelete} />);
