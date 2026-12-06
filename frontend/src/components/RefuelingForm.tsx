@@ -125,7 +125,10 @@ export default function RefuelingForm({ vehicleId, refueling, previous, onSaved,
     <form className="refuel-form" onSubmit={handleSubmit} onChange={onInput} aria-label={refueling ? "Editar abastecimento" : "Novo abastecimento"}>
       <div className="field">
         <label htmlFor="refueling-date">Data</label>
-        <input id="refueling-date" type="date" required value={date} aria-invalid={invalid}
+        {/* max = hoje: o seletor de data do navegador não deixa escolher o futuro (um 2062 por
+            engano trava os lançamentos seguintes). É só ajuda de tela; quem recusa de verdade é a
+            API, que também confere a data (no fuso de Brasília). */}
+        <input id="refueling-date" type="date" required max={today()} value={date} aria-invalid={invalid}
           aria-describedby={describedBy} onChange={(e) => setDate(e.target.value)} />
       </div>
       <div className="field">

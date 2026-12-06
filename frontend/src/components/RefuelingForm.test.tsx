@@ -45,6 +45,14 @@ describe("RefuelingForm", () => {
     expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
   });
 
+  it("limitsTheDateFieldToToday", () => {
+    renderForm();
+    // Mesmo cálculo do formulário (relógio local, formato AAAA-MM-DD).
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    expect(screen.getByLabelText("Data")).toHaveAttribute("max", today);
+  });
+
   it("submitsFullTankFlag", async () => {
     const fetchMock = stubFetch(() => jsonResponse({ id: 7 }, 201));
     const { onSaved } = renderForm();
