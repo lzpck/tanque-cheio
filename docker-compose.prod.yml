@@ -38,6 +38,10 @@ services:
       postgres:
         condition: service_healthy   # só inicia a API quando o banco já responde
     environment:
+      # Ativa o perfil "prod" do Spring: nele a API confere ao iniciar se JWT_SECRET e a senha do
+      # banco são valores seguros (não os padrões de desenvolvimento nem o texto de exemplo do
+      # .env.example) e se recusa a subir se não forem. Veja ProductionSecretsValidator.
+      SPRING_PROFILES_ACTIVE: prod
       # "postgres" é o nome do serviço acima: dentro da rede do compose ele vira o endereço do banco.
       DB_URL: jdbc:postgresql://postgres:5432/tanquecheio
       DB_USER: tanquecheio
