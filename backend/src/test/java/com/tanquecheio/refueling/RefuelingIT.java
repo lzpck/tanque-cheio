@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.tanquecheio.AbstractIT;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -113,6 +114,29 @@ class RefuelingIT extends AbstractIT {
                 .andExpect(status().isBadRequest())
                 // A mensagem aponta o caminho da correção: o tanque cadastrado pode estar errado.
                 .andExpect(jsonPath("$.error").value(org.hamcrest.Matchers.containsString("edite o carro")));
+    }
+
+    @Test
+    void validationMessageHasNoEnglishFieldNamePrefix() throws Exception {
+        String token = registerAndLogin();
+        long vehicleId = createVehicle(token);
+        // Antes saia "liters: Os litros devem ser maiores que zero"; agora só a frase.
+        create(vehicleId, token, json("\"2026-01-10\"", "1000", "0", "240"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Os litros devem ser maiores que zero"));
+    }
+
+    @Test
+    void tomorrowInSaoPauloIsRejectedAndTodayIsAccepted() throws Exception {
+        String token = registerAndLogin();
+        long vehicleId = createVehicle(token);
+        // O serviço mede "hoje" em America/Sao_Paulo; o teste usa o mesmo fuso para não
+        // falhar à noite (quando em UTC já é o dia seguinte).
+        LocalDate today = LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo"));
+        create(vehicleId, token, ok(today.plusDays(1).toString(), 1000))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value(org.hamcrest.Matchers.containsString("não pode ser no futuro")));
+        create(vehicleId, token, ok(today.toString(), 1000)).andExpect(status().isCreated());
     }
 
     @Test

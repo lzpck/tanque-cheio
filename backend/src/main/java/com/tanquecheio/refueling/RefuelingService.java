@@ -5,6 +5,9 @@ import com.tanquecheio.common.NotFoundException;
 import com.tanquecheio.consumption.RefuelingData;
 import com.tanquecheio.vehicle.Vehicle;
 import com.tanquecheio.vehicle.VehicleService;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -29,12 +32,23 @@ public class RefuelingService {
     private static final String DUPLICATE_KM_MESSAGE =
             "Já existe um abastecimento deste carro com esse km do odômetro";
 
+    /**
+     * Fuso em que "hoje" é medido ao validar a data. O Clock do projeto marca UTC, que à noite no
+     * Brasil já está no dia seguinte (21h em São Paulo = 00h UTC). Se comparássemos a data digitada
+     * com o "hoje" em UTC, um abastecimento feito hoje à noite poderia ser aceito como "de amanhã"
+     * por engano, e o contrário também não valeria para quem lança depois das 21h. Por isso
+     * convertemos o MESMO relógio para o fuso do dono (o app é de uso pessoal, no Brasil).
+     */
+    private static final ZoneId APP_ZONE = ZoneId.of("America/Sao_Paulo");
+
     private final RefuelingRepository repository;
     private final VehicleService vehicleService;
+    private final Clock clock;
 
-    public RefuelingService(RefuelingRepository repository, VehicleService vehicleService) {
+    public RefuelingService(RefuelingRepository repository, VehicleService vehicleService, Clock clock) {
         this.repository = repository;
         this.vehicleService = vehicleService;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -99,6 +113,16 @@ public class RefuelingService {
     private void validate(Vehicle vehicle, RefuelingRequest request, Long selfId) {
         Long vehicleId = vehicle.getId();
         int km = request.odometerKm();
+
+        // 0) Data no futuro é quase sempre erro de digitação (2062 em vez de 2026). Barrar aqui
+        //    é importante: um abastecimento "de 2062" viraria o mais recente e a regra de
+        //    coerência (3) passaria a recusar todos os lançamentos seguintes, culpando o km.
+        //    Hoje (no fuso do Brasil) é aceito. withZone() reaproveita o relógio injetado, então
+        //    o teste continua podendo fixar a data.
+        LocalDate today = LocalDate.now(clock.withZone(APP_ZONE));
+        if (request.date().isAfter(today)) {
+            throw badRequest("A data do abastecimento não pode ser no futuro. Confira o dia, o mês e o ano");
+        }
 
         // 1) Litros não podem passar do tanque (igual à capacidade é aceito: tanque cheio até a boca).
         if (request.liters().compareTo(vehicle.getTankCapacityLiters()) > 0) {
